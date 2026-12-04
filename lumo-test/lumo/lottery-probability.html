@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Sierra Horton" />
+  <meta name="dcterms.date" content="2026-07-23" />
+  <title>Can Past Lottery Results Predict the Future?</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="lottery-article.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Can Past Lottery Results Predict the Future?</h1>
+<p class="subtitle">Distinguishing statistical patterns from predictive
+evidence with R and Power BI</p>
+<p class="author">Sierra Horton</p>
+<p class="date">2026-07-23</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#the-challenge" id="toc-the-challenge">The
+challenge</a></li>
+<li><a href="#key-findings" id="toc-key-findings">Key findings</a></li>
+<li><a href="#data-and-analytical-approach"
+id="toc-data-and-analytical-approach">Data and analytical
+approach</a></li>
+<li><a href="#do-historical-frequencies-persist"
+id="toc-do-historical-frequencies-persist">Do historical frequencies
+persist?</a></li>
+<li><a href="#comparing-observed-and-expected-frequencies"
+id="toc-comparing-observed-and-expected-frequencies">Comparing observed
+and expected frequencies</a></li>
+<li><a href="#randomness-can-produce-recognizable-patterns"
+id="toc-randomness-can-produce-recognizable-patterns">Randomness can
+produce recognizable patterns</a></li>
+<li><a href="#insights-and-recommendations"
+id="toc-insights-and-recommendations">Insights and
+recommendations</a></li>
+<li><a href="#limitations-and-responsible-interpretation"
+id="toc-limitations-and-responsible-interpretation">Limitations and
+responsible interpretation</a></li>
+<li><a href="#data-source" id="toc-data-source">Data source</a></li>
+<li><a href="#final-deliverables" id="toc-final-deliverables">Final
+deliverables</a>
+<ul>
+<li><a href="#final-infographic" id="toc-final-infographic">Final
+infographic</a></li>
+<li><a href="#power-bi-report" id="toc-power-bi-report">Power BI
+report</a></li>
+<li><a href="#source-code-and-documentation"
+id="toc-source-code-and-documentation">Source code and
+documentation</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><a href="../../index.html#portfolio">← Back to portfolio</a></p>
+<h2 id="the-challenge">The challenge</h2>
+<p>Patterns are easy to recognize in historical data, but recognizing a
+pattern is not the same as predicting a future outcome. I explored
+historical lottery drawings to investigate whether frequently drawn
+numbers remained frequent in a later period, and whether familiar
+patterns could be explained by the structure of random draws.</p>
+<p>I used R to standardize three datasets, construct analytical tables,
+compare observed frequencies with theoretical expectations, and prepare
+data for a six-visual Power BI infographic. The objective was to
+communicate statistical reasoning to a nontechnical audience without
+implying that historical patterns provide a betting advantage.</p>
+<h2 id="key-findings">Key findings</h2>
+<div class="finding-grid">
+<div class="finding">
+<p><strong>17,472</strong></p>
+<p>Historical drawings in the three source datasets.</p>
+</div>
+<div class="finding">
+<p><strong>3,843</strong></p>
+<p>Drawings in the consistent-rule frequency comparison.</p>
+</div>
+<div class="finding">
+<p><strong>Near zero</strong></p>
+<p>Earlier-to-later Pearson correlations across all three games.</p>
+</div>
+</div>
+<h2 id="data-and-analytical-approach">Data and analytical approach</h2>
+<p>The original datasets were obtained from New York State Open Data and
+extend through April 2024. I imported number strings as text, separated
+regular and bonus balls, standardized dates, and constructed both
+drawing-level and number-level tables. Validation checked dates,
+duplicate game/date combinations, number counts and eligible pools. For
+frequency comparisons I restricted the analysis to October 31, 2017
+through April 2024, when each game’s regular-number pool was consistent
+within the study period.</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Game</th>
+<th style="text-align: right;">All drawings</th>
+<th style="text-align: right;">Comparison drawings</th>
+<th style="text-align: right;">Regular pool</th>
+<th style="text-align: right;">Expected appearance rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mega Millions</td>
+<td style="text-align: right;">2,285</td>
+<td style="text-align: right;">675</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">7.14%</td>
+</tr>
+<tr class="even">
+<td>Powerball</td>
+<td style="text-align: right;">1,617</td>
+<td style="text-align: right;">811</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">7.25%</td>
+</tr>
+<tr class="odd">
+<td>Pick 10</td>
+<td style="text-align: right;">13,570</td>
+<td style="text-align: right;">2,357</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">25.00%</td>
+</tr>
+</tbody>
+</table>
+<p>The expected appearance rate for a particular regular number in a
+fair drawing is the number selected divided by the eligible pool size.
+Rates rather than raw counts make comparisons across periods more
+meaningful. Bonus balls are excluded from regular-number frequency
+comparisons.</p>
+<details>
+<summary>
+Show R code: earlier-to-later comparison
+</summary>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>early_later_correlation <span class="ot">&lt;-</span> early_later_frequency <span class="sc">%&gt;%</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(game) <span class="sc">%&gt;%</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">numbers_compared =</span> <span class="fu">n</span>(),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">pearson_correlation =</span> <span class="fu">cor</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      earlier_appearance_rate,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      later_appearance_rate,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+</details>
+<h2 id="do-historical-frequencies-persist">Do historical frequencies
+persist?</h2>
+<p>I split the consistent-rule period at March 1, 2021 and calculated
+the appearance rate for every eligible regular number separately in each
+period. Including all eligible numbers prevents zero-frequency
+candidates from being dropped.</p>
+<figure>
+<img src="lottery-figures/frequency-case-study.png"
+alt="Original Power BI case study: observed frequencies and earlier-to-later scatterplot." />
+<figcaption aria-hidden="true">Original Power BI case study: observed
+frequencies and earlier-to-later scatterplot.</figcaption>
+</figure>
+<table>
+<thead>
+<tr class="header">
+<th>Game</th>
+<th style="text-align: right;">Pearson correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mega Millions</td>
+<td style="text-align: right;">−0.0475</td>
+</tr>
+<tr class="even">
+<td>Pick 10</td>
+<td style="text-align: right;">−0.0259</td>
+</tr>
+<tr class="odd">
+<td>Powerball</td>
+<td style="text-align: right;">0.0732</td>
+</tr>
+</tbody>
+</table>
+<p>All three correlations are close to zero. The earlier period’s
+frequency rankings offer little evidence of persistent frequency
+differences in the later period. This descriptive comparison is not a
+formal proof of randomness or a comprehensive test of every possible
+predictive model.</p>
+<h2 id="comparing-observed-and-expected-frequencies">Comparing observed
+and expected frequencies</h2>
+<figure>
+<img src="lottery-figures/observed-expected.png"
+alt="Original Power BI small multiples showing observed-to-expected appearance ratios." />
+<figcaption aria-hidden="true">Original Power BI small multiples showing
+observed-to-expected appearance ratios.</figcaption>
+</figure>
+<p>Pick 10 has more drawings and selects more regular numbers per
+drawing. Its observed-to-expected ratios are consequently less variable
+in this sample. Under independent fair drawings, relative sampling
+variability decreases with more opportunities to observe a number; the
+comparison illustrates why sample size and game design matter when
+interpreting apparent deviations.</p>
+<h2 id="randomness-can-produce-recognizable-patterns">Randomness can
+produce recognizable patterns</h2>
+<p>The following visuals examine drawing-level patterns from the
+original infographic. Unlike the frequency analysis, the drawing-level
+source table spans the full historical coverage, including changes in
+game rules. The first drawing of each game has no preceding drawing and
+is excluded from repeat calculations.</p>
+<figure>
+<img src="lottery-figures/repeat.png"
+alt="Original Power BI chart showing overlap between consecutive drawings." />
+<figcaption aria-hidden="true">Original Power BI chart showing overlap
+between consecutive drawings.</figcaption>
+</figure>
+<p>Approximately 35% of Mega Millions and Powerball drawings shared at
+least one regular number with the preceding drawing. Repetition is
+compatible with independent draws; prior appearance does not itself
+change a number’s probability in a fair drawing.</p>
+<figure>
+<img src="lottery-figures/odd-even.png"
+alt="Original Power BI chart showing odd/even composition." />
+<figcaption aria-hidden="true">Original Power BI chart showing odd/even
+composition.</figcaption>
+</figure>
+<p>Groups of outcomes can have different probabilities because they
+contain different numbers of possible combinations. A common group does
+not make any specific valid combination more likely than another under
+the same fair-draw rules.</p>
+<figure>
+<img src="lottery-figures/spread.png"
+alt="Original Power BI density plot of the range of regular numbers." />
+<figcaption aria-hidden="true">Original Power BI density plot of the
+range of regular numbers.</figcaption>
+</figure>
+<p>The distribution of the range between the smallest and largest
+regular number illustrates the same distinction between a pattern class
+and a specific outcome.</p>
+<h2 id="insights-and-recommendations">Insights and recommendations</h2>
+<p>The comparisons illustrate why an apparent pattern should be tested
+on a separate time period before it is treated as predictive. I used a
+rule-based expectation as a reference point and kept the communication
+focused on uncertainty rather than implying a betting advantage.</p>
+<h2 id="limitations-and-responsible-interpretation">Limitations and
+responsible interpretation</h2>
+<p>The dataset is historical, not a description of current game rules.
+The frequency analysis compares one pair of periods and uses descriptive
+Pearson correlations, not a predictive model or an audit of draw
+fairness. Historical drawing-level patterns can also reflect changes in
+eligible pools. No finding should be interpreted as a method for
+improving winning odds. The supplied Power BI infographic is preserved
+as originally exported; its report filters and refresh behavior have not
+been independently tested.</p>
+<h2 id="data-source">Data source</h2>
+<p>New York State Open Data: Lottery Mega Millions Winning Numbers
+Beginning 2002; Lottery Pick 10 Winning Numbers Beginning 1987; Lottery
+Powerball Winning Numbers Beginning 2010. Class-provided snapshots
+through April 2024.</p>
+<p>Original analysis: R, tidyverse, janitor and lubridate; visual
+storytelling: Power BI. The selected code is displayed for transparency,
+not executed during article rendering.</p>
+<h2 id="final-deliverables">Final deliverables</h2>
+<p>I designed a six-visual Power BI infographic for a general audience,
+moving from a familiar question to statistical evidence and common
+misconceptions. Declarative titles, reference lines and consistent
+colors guide interpretation.</p>
+<h3 id="final-infographic">Final infographic</h3>
+<div class="deliverable-preview">
+<figure>
+<img src="lottery-figures/infographic.png"
+alt="Original final infographic." />
+<figcaption aria-hidden="true">Original final infographic.</figcaption>
+</figure>
+<p><a href="lottery-figures/infographic.pdf"
+class="deliverable-link">View full-size infographic (PDF)</a></p>
+</div>
+<h3 id="power-bi-report">Power BI report</h3>
+<p>The original Power BI project file is available in the repository’s
+<a
+href="https://github.com/svhorton27/lottery-probability-analysis/tree/main/power-bi">power-bi
+folder</a>. This is an editable report file, not a hosted interactive
+dashboard.</p>
+<h3 id="source-code-and-documentation">Source code and
+documentation</h3>
+<p><a href="https://github.com/svhorton27/lottery-probability-analysis"
+class="deliverable-link">Explore the complete project on GitHub</a></p>
+<p><a href="../../index.html#portfolio">← Back to portfolio</a></p>
+</body>
+</html>

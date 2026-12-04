@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Transformation &amp; Normalization</title><link rel="stylesheet" href="statistics.css"></head><body><main><a href="../../../index.html#portfolio">← Back to portfolio</a><header><p class="muted">STATISTICAL ANALYSIS & DATA MINING · R</p><h1>Data Transformation &amp; Normalization</h1><p>Comparing scaling and nonlinear transformations in video game data.</p><small>Sierra Horton · Graduate study · 2025-04-06</small></header><h2>Analytical approach</h2><p>I explored Min–Max scaling, square-root transformations, standard Z-scores and modified Z-scores across numerical variables.</p><h2>Key considerations</h2><p class="note">Linear rescaling does not remove skewness. A square-root transformation can change distribution shape. Simulated missing release dates in the original exercise are not observed historical dates and should not be treated as such.</p><h2>Implementation and original results</h2><p class="muted">Selected excerpts from the original rendered R notebook. Code and outputs are preserved as archived; excerpts are not a standalone executable script. The underlying datasets and full R execution have not been independently verified.</p><h3>Making different scales comparable</h3><p>I used Min-Max scaling because the sales columns were on a different scale than critic_score. This maps values to a range from 0 to 1 without changing the shape of the distribution.</p>
+<details><summary>Show original R code</summary><pre><code># Custom function for Min-Max scaling
+min_max_scale &lt;- function(x) {
+  (x - min(x, na.rm = TRUE)) / (max(x, na.rm = TRUE) - min(x, na.rm = TRUE))
+}
+
+# Select numerical columns for scaling
+numerical_cols &lt;- c(&#x27;critic_score&#x27;, &#x27;total_sales&#x27;, &#x27;na_sales&#x27;, &#x27;jp_sales&#x27;, &#x27;pal_sales&#x27;, &#x27;other_sales&#x27;)
+
+# Apply Min-Max scaling to numerical columns
+df &lt;- df %&gt;%
+  mutate(across(all_of(numerical_cols), min_max_scale, .names = &quot;{.col}_minmax&quot;))
+
+# Display summary statistics after Min-Max scaling
+cat(&quot;Summary statistics after Min-Max scaling:\n&quot;)</code></pre></details><pre>## Summary statistics after Min-Max scaling:</pre><details><summary>Show original R code</summary><pre><code># Function to calculate the number of bins using the Freedman-Diaconis rule
+fd_bins &lt;- function(x) {
+  h &lt;- 2 * IQR(x, na.rm = TRUE) * length(x[!is.na(x)])^(-1/3)
+  if (h == 0) {
+    return(30)  # Default number of bins if IQR is zero
+  }
+  max_x &lt;- max(x, na.rm = TRUE)
+  min_x &lt;- min(x, na.rm = TRUE)
+  bins &lt;- ceiling((max_x - min_x) / h)
+  if (is.infinite(bins) || bins &lt;= 0) {
+    return(30)  # Default number of bins if calculation is invalid
+  }
+  return(bins)
+}
+
+# Function to plot histograms using base R hist()
+plot_histograms &lt;- function(df, col, minmax_col) {
+  par(mfrow = c(1, 2))  # Set up the plotting area to have 1 row and 2 columns
+  
+  # Plot histogram for raw data
+  hist(df[[col]], breaks = fd_bins(df[[col]]), main = paste(&quot;Raw&quot;, col), xlab = col, col = &quot;lightgray&quot;, border = &quot;black&quot;)
+  abline(v = mean(df[[col]], na.rm = TRUE), col = &quot;blue&quot;, lty = 2, lwd = 2)
+  abline(v = median(df[[col]], na.rm = TRUE), col = &quot;red&quot;, lty = 2, lwd = 2)
+  
+  # Plot histogram for min-max scaled data
+  hist(df[[minmax_col]], breaks = fd_bins(df[[minmax_col]]), main = paste(&quot;Min-Max Scaled&quot;, col), xlab = minmax_col, col = &quot;lightgray&quot;, border = &quot;black&quot;)
+  abline(v = mean(df[[minmax_col]], na.rm = TRUE), col = &quot;blue&quot;, lty = 2, lwd = 2)
+  abline(v = median(df[[minmax_col]], na.rm = TRUE), col = &quot;red&quot;, lty = 2, lwd = 2)
+  
+  par(mfrow = c(1, 1))  # Reset the plotting area
+}
+
+# Display the histograms for each column
+for (col in numerical_cols) {
+  minmax_col &lt;- paste0(col, &quot;_minmax&quot;)
+  plot_histograms(df, col, minmax_col)
+}</code></pre></details><figure><img src="figures/data-transformation/figure-1.png" alt="Original statistical visualization 1"><figcaption>Original notebook visualization 1</figcaption></figure><figure><img src="figures/data-transformation/figure-2.png" alt="Original statistical visualization 2"><figcaption>Original notebook visualization 2</figcaption></figure><figure><img src="figures/data-transformation/figure-3.png" alt="Original statistical visualization 3"><figcaption>Original notebook visualization 3</figcaption></figure><figure><img src="figures/data-transformation/figure-4.png" alt="Original statistical visualization 4"><figcaption>Original notebook visualization 4</figcaption></figure><figure><img src="figures/data-transformation/figure-5.png" alt="Original statistical visualization 5"><figcaption>Original notebook visualization 5</figcaption></figure><figure><img src="figures/data-transformation/figure-6.png" alt="Original statistical visualization 6"><figcaption>Original notebook visualization 6</figcaption></figure><h3>Addressing skewness</h3><p>I tried a square-root transformation because the sales columns were positively skewed. Missing values occurred in different rows across columns; removing every incomplete row substantially reduced the dataset, so I retained rows and handled missing values in the individual calculations.</p>
+<details><summary>Show original R code</summary><pre><code># Apply square root transformation
+df &lt;- df %&gt;%
+  mutate(
+    critic_score_sqrt = ifelse(!is.na(critic_score), sqrt(max(critic_score + 1, na.rm = TRUE) - critic_score), NA),
+    total_sales_sqrt = ifelse(!is.na(total_sales), sqrt(total_sales), NA),
+    na_sales_sqrt = ifelse(!is.na(na_sales), sqrt(na_sales), NA),
+    jp_sales_sqrt = ifelse(!is.na(jp_sales), sqrt(jp_sales), NA),
+    pal_sales_sqrt = ifelse(!is.na(pal_sales), sqrt(pal_sales), NA),
+    other_sales_sqrt = ifelse(!is.na(other_sales), sqrt(other_sales), NA)
+  )
+
+# Display summary statistics after square root transformation
+cat(&quot;Summary statistics after square root transformation:\n&quot;)</code></pre></details><pre>## Summary statistics after square root transformation:</pre><details><summary>Show original R code</summary><pre><code># Function to plot histograms for square root transformation using base R hist()
+plot_sqrt_histograms &lt;- function(df, col, sqrt_col) {
+  par(mfrow = c(1, 2))  # Set up the plotting area to have 1 row and 2 columns
+  
+  # Plot histogram for raw data
+  hist(df[[col]], breaks = fd_bins(df[[col]]), main = paste(&quot;Raw&quot;, col), xlab = col, col = &quot;lightgray&quot;, border = &quot;black&quot;)
+  abline(v = mean(df[[col]], na.rm = TRUE), col = &quot;blue&quot;, lty = 2, lwd = 2)
+  abline(v = median(df[[col]], na.rm = TRUE), col = &quot;red&quot;, lty = 2, lwd = 2)
+  
+  # Plot histogram for square root transformed data
+  hist(df[[sqrt_col]], breaks = fd_bins(df[[sqrt_col]]), main = paste(&quot;Square Root Transformed&quot;, col), xlab = sqrt_col, col = &quot;lightgray&quot;, border = &quot;black&quot;)
+  abline(v = mean(df[[sqrt_col]], na.rm = TRUE), col = &quot;blue&quot;, lty = 2, lwd = 2)
+  abline(v = median(df[[sqrt_col]], na.rm = TRUE), col = &quot;red&quot;, lty = 2, lwd = 2)
+  
+  par(mfrow = c(1, 1))  # Reset the plotting area
+}
+
+# Display the histograms for each column after square root transformation
+for (col in numerical_cols) {
+  sqrt_col &lt;- paste0(col, &quot;_sqrt&quot;)
+  plot_sqrt_histograms(df, col, sqrt_col)
+}</code></pre></details><figure><img src="figures/data-transformation/figure-7.png" alt="Original statistical visualization 7"><figcaption>Original notebook visualization 7</figcaption></figure><figure><img src="figures/data-transformation/figure-8.png" alt="Original statistical visualization 8"><figcaption>Original notebook visualization 8</figcaption></figure><figure><img src="figures/data-transformation/figure-9.png" alt="Original statistical visualization 9"><figcaption>Original notebook visualization 9</figcaption></figure><figure><img src="figures/data-transformation/figure-10.png" alt="Original statistical visualization 10"><figcaption>Original notebook visualization 10</figcaption></figure><figure><img src="figures/data-transformation/figure-11.png" alt="Original statistical visualization 11"><figcaption>Original notebook visualization 11</figcaption></figure><figure><img src="figures/data-transformation/figure-12.png" alt="Original statistical visualization 12"><figcaption>Original notebook visualization 12</figcaption></figure><h3>Centering critic scores</h3><p>After the square-root transformation, I applied a regular Z-score to critic_score. The resulting values were centered around zero with a standard deviation of one, but the histogram remained slightly negatively skewed.</p>
+<details><summary>Show original R code</summary><pre><code># Apply regular Z-score scaling to critic_score
+df &lt;- df %&gt;%
+  mutate(critic_score_z = scale(critic_score_sqrt))
+
+# Display summary statistics after Z-score scaling
+cat(&quot;Summary statistics after Z-score scaling for critic_score:\n&quot;)</code></pre></details><pre>## Summary statistics after Z-score scaling for critic_score:</pre><details><summary>Show original R code</summary><pre><code># Function to plot histograms for Z-score transformation using base R hist()
+plot_z_histograms &lt;- function(df, col, z_col) {
+  par(mfrow = c(1, 2))  # Set up the plotting area to have 1 row and 2 columns
+  
+  # Plot histogram for square root transformed data
+  hist(df[[col]], breaks = fd_bins(df[[col]]), main = paste(&quot;Square Root Transformed&quot;, col), xlab = col, col = &quot;lightgray&quot;, border = &quot;black&quot;)
+  abline(v = mean(df[[col]], na.rm = TRUE), col = &quot;blue&quot;, lty = 2, lwd = 2)
+  abline(v = median(df[[col]], na.rm = TRUE), col = &quot;red&quot;, lty = 2, lwd = 2)
+  
+  # Plot histogram for Z-score transformed data
+  hist(df[[z_col]], breaks = fd_bins(df[[z_col]]), main = paste(&quot;Z-Score Transformed&quot;, col), xlab = z_col, col = &quot;lightgray&quot;, border = &quot;black&quot;)
+  abline(v = mean(df[[z_col]], na.rm = TRUE), col = &quot;blue&quot;, lty = 2, lwd = 2)
+  abline(v = median(df[[z_col]], na.rm = TRUE), col = &quot;red&quot;, lty = 2, lwd = 2)
+  
+  par(mfrow = c(1, 1))  # Reset the plotting area
+}
+
+# Display the histograms for critic_score after Z-score transformation
+plot_z_histograms(df, &quot;critic_score_sqrt&quot;, &quot;critic_score_z&quot;)</code></pre></details><figure><img src="figures/data-transformation/figure-13.png" alt="Original statistical visualization 13"><figcaption>Original notebook visualization 13</figcaption></figure><h3>Using robust measures</h3><p>For the sales columns, I explored a modified Z-score based on the median and median absolute deviation because of the strong skew and extreme values. This changes the location and scale, but does not itself remove skewness.</p>
+<details><summary>Show original R code</summary><pre><code># Custom function for Modified Z-Score
+modified_z_score &lt;- function(x) {
+  med &lt;- median(x, na.rm = TRUE)
+  mad &lt;- mad(x, constant = 1, na.rm = TRUE)
+  0.6745 * (x - med) / mad
+}
+
+# Apply Modified Z-Score to sales columns
+df &lt;- df %&gt;%
+  mutate(
+    total_sales_modz = modified_z_score(total_sales_sqrt),
+    na_sales_modz = modified_z_score(na_sales_sqrt),
+    jp_sales_modz = modified_z_score(jp_sales_sqrt),
+    pal_sales_modz = modified_z_score(pal_sales_sqrt),
+    other_sales_modz = modified_z_score(other_sales_sqrt)
+  )
+
+# Display summary statistics after Modified Z-Score scaling
+cat(&quot;Summary statistics after Modified Z-Score scaling for sales columns:\n&quot;)</code></pre></details><pre>## Summary statistics after Modified Z-Score scaling for sales columns:</pre><details><summary>Show original R code</summary><pre><code># Function to plot histograms for Modified Z-Score transformation using base R hist()
+plot_modz_histograms &lt;- function(df, col, modz_col) {
+  par(mfrow = c(1, 2))  # Set up the plotting area to have 1 row and 2 columns
+  
+  # Plot histogram for square root transformed data
+  hist(df[[col]], breaks = fd_bins(df[[col]]), main = paste(&quot;Square Root Transformed&quot;, col), xlab = col, col = &quot;lightgray&quot;, border = &quot;black&quot;)
+  abline(v = mean(df[[col]], na.rm = TRUE), col = &quot;blue&quot;, lty = 2, lwd = 2)
+  abline(v = median(df[[col]], na.rm = TRUE), col = &quot;red&quot;, lty = 2, lwd = 2)
+  
+  # Plot histogram for Modified Z-Score transformed data
+  hist(df[[modz_col]], breaks = fd_bins(df[[modz_col]]), main = paste(&quot;Modified Z-Score&quot;, col), xlab = modz_col, col = &quot;lightgray&quot;, border = &quot;black&quot;)
+  abline(v = mean(df[[modz_col]], na.rm = TRUE), col = &quot;blue&quot;, lty = 2, lwd = 2)
+  abline(v = median(df[[modz_col]], na.rm = TRUE), col = &quot;red&quot;, lty = 2, lwd = 2)
+  
+  par(mfrow = c(1, 1))  # Reset the plotting area
+}
+
+# Display the histograms for each sales column after Modified Z-Score transformation
+for (col in c(&#x27;total_sales&#x27;, &#x27;na_sales&#x27;, &#x27;jp_sales&#x27;, &#x27;pal_sales&#x27;, &#x27;other_sales&#x27;)) {
+  modz_col &lt;- paste0(col, &quot;_modz&quot;)
+  plot_modz_histograms(df, paste0(col, &quot;_sqrt&quot;), modz_col)
+}</code></pre></details><figure><img src="figures/data-transformation/figure-14.png" alt="Original statistical visualization 14"><figcaption>Original notebook visualization 14</figcaption></figure><figure><img src="figures/data-transformation/figure-15.png" alt="Original statistical visualization 15"><figcaption>Original notebook visualization 15</figcaption></figure><figure><img src="figures/data-transformation/figure-16.png" alt="Original statistical visualization 16"><figcaption>Original notebook visualization 16</figcaption></figure><figure><img src="figures/data-transformation/figure-17.png" alt="Original statistical visualization 17"><figcaption>Original notebook visualization 17</figcaption></figure><figure><img src="figures/data-transformation/figure-18.png" alt="Original statistical visualization 18"><figcaption>Original notebook visualization 18</figcaption></figure><h2>What I took away</h2><p>I experimented with log and square-root transformations and several visualization approaches. The sales distributions still had dense clusters near zero, and interpretation became harder after transformation. My takeaway was to compare descriptive statistics and distribution shape at each step, rather than assume scaling makes data normal. Missing dates simulated in the original exercise were illustrative, not recovered historical dates.</p></main></body></html>

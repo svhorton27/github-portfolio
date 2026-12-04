@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exploratory Data Analysis</title><link rel="stylesheet" href="statistics.css"></head><body><main><a href="../../../index.html#portfolio">← Back to portfolio</a><header><p class="muted">STATISTICAL ANALYSIS & DATA MINING · R</p><h1>Exploratory Data Analysis</h1><p>Exploring product sales, regional performance and monthly trends with ggplot2.</p><small>Sierra Horton · Graduate study · 2025-03-22</small></header><h2>Analytical approach</h2><p>I used grouped summaries and visual comparisons to explore sales by product, region and month.</p><h2>Key considerations</h2><p class="note">The charts describe the supplied sample. Aggregate sales depend on volume and coverage; comparisons of regional totals do not establish differences in underlying demand.</p><h2>Implementation and original results</h2><p class="muted">Selected excerpts from the original rendered R notebook. Code and outputs are preserved as archived; excerpts are not a standalone executable script. The underlying datasets and full R execution have not been independently verified.</p><h3>Exploring product sales</h3><p>I started by looking at total sales by product to understand how revenue was distributed. I used ggplot2, dplyr and currency formatting to make the comparison easier to read.</p>
+<details><summary>Show original R code</summary><pre><code># Load necessary packages
+library(ggplot2)
+library(dplyr)
+library(scales)  # For formatting numbers as currency in data label
+
+# Read the CSV file
+sales_data &lt;- read.csv(&quot;sales_data_sample.csv&quot;)
+
+# Summarize the total sales for each product and sort alphabetically by product name
+sales_summary &lt;- sales_data %&gt;%
+  group_by(Product) %&gt;%
+  summarize(TotalSales = sum(TotalSales)) %&gt;%
+  arrange(Product)  # Sort alphabetically by product name
+
+# Remove &quot;Product_&quot; prefix from product names
+sales_summary$Product &lt;- sub(&quot;Product_&quot;, &quot;&quot;, sales_summary$Product)
+
+# Create the bar graph with data labels
+bar_plot &lt;- ggplot(sales_summary, aes(x = Product, y = TotalSales)) +
+  geom_bar(stat = &quot;identity&quot;) +
+  geom_text(aes(label = dollar(TotalSales)),  # Format as dollars
+            nudge_y = 0.05 * max(sales_summary$TotalSales),
+            size = 3, 
+            color = &quot;blue&quot;) +  # Set the color of the labels
+  labs(title = &quot;Total Sales by Product&quot;, x = &quot;Product&quot;, y = &quot;Total Sales ($)&quot;) +
+  theme(plot.title = element_text(hjust = 0.5))  # Center the title
+
+# Display the bar plot
+print(bar_plot)</code></pre></details><figure><img src="figures/exploratory-analysis/figure-1.png" alt="Original statistical visualization 1"><figcaption>Original notebook visualization 1</figcaption></figure><h3>Comparing regions</h3><p>I calculated the cumulative sum to determine the midpoint of each slice, which helped me position the currency labels and order the pie chart from smallest to largest clockwise.</p>
+<details><summary>Show original R code</summary><pre><code># Load necessary packages
+library(ggplot2) # For pie chart
+library(dplyr)   # For calculating the total sales by region and percentage
+library(scales)  # For formatting numbers as currency in data label
+
+# Read the CSV file
+sales_data &lt;- read.csv(&quot;sales_data_sample.csv&quot;)
+
+# Summarize the total sales for each region and calculate the percentage
+sales_by_region &lt;- sales_data %&gt;%
+  group_by(Region) %&gt;%
+  summarize(TotalSales = sum(TotalSales)) %&gt;%
+  mutate(Percentage = TotalSales / sum(TotalSales) * 100) %&gt;%
+  arrange(desc(TotalSales))  # Order by total sales
+
+# Calculate the cumulative sum for label positions to ensure correct order and proportion
+sales_by_region &lt;- sales_by_region %&gt;%
+  mutate(cum_sum = cumsum(TotalSales),
+         mid_point = cum_sum - TotalSales / 2)
+
+# Create the pie chart
+pie_chart &lt;- ggplot(sales_by_region, aes(x = factor(1), y = TotalSales, fill = Region)) +
+  geom_col(color = &#x27;black&#x27;, width = 1) +
+  coord_polar(theta = &quot;y&quot;, start = 0) +  # Start at 12:00, go in desc order (counter clockwise) using cumsum value
+  labs(x = NULL, y = NULL, fill = NULL, title = &quot;Sum of Sales by Region&quot;) +  # Update title here
+  geom_text(aes(y = mid_point, label = paste(Region, &quot;\n&quot;, dollar(TotalSales, accuracy = 1))),
+            size = 4, hjust = 0.5) +  # Labels inside series
+  theme_void() +  # Remove background, grid, and axis
+  theme(legend.position = &quot;none&quot;,  # Remove legend since labels are in the chart
+        axis.line = element_blank(),
+        axis.ticks = element_blank(),
+        plot.title = element_text(hjust = 0.5))  # Center the title
+
+# Display the pie chart
+print(pie_chart)</code></pre></details><figure><img src="figures/exploratory-analysis/figure-2.png" alt="Original statistical visualization 2"><figcaption>Original notebook visualization 2</figcaption></figure><h3>Looking beyond totals</h3><p>I wanted to compare both sales and quantities by region. I calculated the mean for each region and added a dotted red line and a data label to the box plots so the average could be read alongside the distribution.</p>
+<details><summary>Show original R code</summary><pre><code># Load necessary packages
+library(ggplot2)
+library(dplyr)
+library(gridExtra)
+
+# Read the CSV file
+sales_data &lt;- read.csv(&quot;sales_data_sample.csv&quot;)
+
+# Create box plot for total sales by region with mean line and data labels
+box_plot_sales &lt;- ggplot(sales_data, aes(x = Region, y = TotalSales)) +
+  geom_boxplot(fill = &quot;skyblue&quot;, color = &quot;black&quot;) +
+  stat_summary(fun = mean, geom = &quot;crossbar&quot;, width = 0.75, color = &quot;red&quot;, linetype = &quot;dashed&quot;, linewidth = 0.5) +
+  stat_summary(fun = mean, geom = &quot;text&quot;, aes(label = round(after_stat(y), 2)), vjust = -0.5, color = &quot;red&quot;) +
+  labs(title = &quot;Average of Total Sales by Region&quot;, x = &quot;Region&quot;, y = &quot;Total Sales&quot;) +
+  theme_minimal()
+
+# Create box plot for quantities by region with mean line and data labels
+box_plot_quantities &lt;- ggplot(sales_data, aes(x = Region, y = Quantity)) +
+  geom_boxplot(fill = &quot;lightgreen&quot;, color = &quot;black&quot;) +
+  stat_summary(fun = mean, geom = &quot;crossbar&quot;, width = 0.75, color = &quot;red&quot;, linetype = &quot;dashed&quot;, linewidth = 0.5) +
+  stat_summary(fun = mean, geom = &quot;text&quot;, aes(label = round(after_stat(y), 2)), vjust = -0.5, color = &quot;red&quot;) +
+  labs(title = &quot;Average of Quantities by Region&quot;, x = &quot;Region&quot;, y = &quot;Quantity&quot;) +
+  theme_minimal()
+
+# Display the box plots side by side
+grid.arrange(box_plot_sales, box_plot_quantities, ncol = 2)</code></pre></details><figure><img src="figures/exploratory-analysis/figure-3.png" alt="Original statistical visualization 3"><figcaption>Original notebook visualization 3</figcaption></figure><h3>Exploring monthly patterns</h3><p>I used a radial plot to show total sales across all products by month. This was an exploration of a different way to display the monthly pattern, rather than a forecast.</p>
+<details><summary>Show original R code</summary><pre><code># install.packages(&#x27;devtools&#x27;) # to install ggradar from github
+# devtools::install_github(&quot;ricardo-bion/ggradar&quot;)
+
+# Load necessary packages
+library(dplyr)
+library(lubridate)
+library(tidyr)
+library(ggplot2)
+library(ggradar)
+library(tibble)
+
+# Read the CSV file
+sales_data &lt;- read.csv(&quot;sales_data_sample.csv&quot;)
+
+# Convert OrderDate to Date type
+sales_data$OrderDate &lt;- as.Date(sales_data$OrderDate, format=&quot;%m/%d/%Y&quot;)
+
+# Extract the month number and create the Month column
+sales_data &lt;- sales_data %&gt;%
+  mutate(MonthNumber = month(OrderDate),
+         Month = month.abb[MonthNumber])
+
+# Aggregate total sales by month
+monthly_sales &lt;- sales_data %&gt;%
+  group_by(Month) %&gt;%
+  summarize(TotalSales = sum(TotalSales), .groups = &#x27;drop&#x27;)
+
+# Define the order of months
+months &lt;- c(&#x27;Jan&#x27;, &#x27;Feb&#x27;, &#x27;Mar&#x27;, &#x27;Apr&#x27;, &#x27;May&#x27;, &#x27;Jun&#x27;, 
+            &#x27;Jul&#x27;, &#x27;Aug&#x27;, &#x27;Sep&#x27;, &#x27;Oct&#x27;, &#x27;Nov&#x27;, &#x27;Dec&#x27;)
+
+# Ensure Month is a factor with the correct levels
+monthly_sales$Month &lt;- factor(monthly_sales$Month, levels = months)
+
+# Pivot the data frame to wide format
+df_wide &lt;- pivot_wider(monthly_sales, names_from = Month, values_from = TotalSales)
+
+# Fill NA values with 0 (if any)
+df_wide[is.na(df_wide)] &lt;- 0
+
+# Add a dummy column for the radar chart
+df_wide &lt;- df_wide %&gt;%
+  add_column(Product = &quot;Total Sales&quot;, .before = 1)
+
+# Ensure the columns are ordered by month
+df_wide &lt;- df_wide %&gt;%
+  select(Product, all_of(months))
+
+# Determine the maximum and minimum values for the grid
+max_value &lt;- max(df_wide[,-1], na.rm = TRUE)
+min_value &lt;- min(df_wide[,-1], na.rm = TRUE)
+grid_max &lt;- max_value * 1.1  # Set grid_max slightly higher than the maximum value
+
+# Create radar chart using ggradar
+radar_plot &lt;- ggradar(
+  df_wide, 
+  values.radar = c(&quot;&quot;, &quot;&quot;, &quot;&quot;),  # Turn off the default labels
+  grid.min = 0, grid.mid = round(grid_max / 2, 2), grid.max = round(grid_max, 2),  # Adjust based on your data range
+  # Polygons
+  group.line.width = 1, 
+  group.point.size = 3,
+  group.colours = c(&quot;red&quot;),  # Use a single color
+  # Background and grid lines
+  background.circle.colour = &quot;white&quot;,
+  gridline.mid.colour = &quot;grey&quot;,
+  legend.position = &quot;bottom&quot;
+)
+
+# Add text annotations for the exact min and max values with $ sign
+radar_plot + 
+  annotate(&quot;text&quot;, x = 0, y = min_value, label = paste(&quot;Min: $&quot;, round(min_value, 2)), color = &quot;black&quot;, size = 4, hjust = 0.5) +
+  annotate(&quot;text&quot;, x = 0, y = max_value, label = paste(&quot;Max: $&quot;, round(max_value, 2)), color = &quot;black&quot;, size = 4, hjust = 0.5)</code></pre></details><figure><img src="figures/exploratory-analysis/figure-4.png" alt="Original statistical visualization 4"><figcaption>Original notebook visualization 4</figcaption></figure><h2>What I took away</h2><p>The regional and product views answer different questions: totals show the contribution to sales, while box plots show how individual observations vary. I wanted the visuals to make both perspectives accessible.</p></main></body></html>

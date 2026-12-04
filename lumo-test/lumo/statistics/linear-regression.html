@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simple &amp; Multiple Linear Regression</title><link rel="stylesheet" href="statistics.css"></head><body><main><a href="../../../index.html#portfolio">← Back to portfolio</a><header><p class="muted">STATISTICAL ANALYSIS & DATA MINING · R</p><h1>Simple &amp; Multiple Linear Regression</h1><p>Modeling housing prices using area and additional property characteristics.</p><small>Sierra Horton · Graduate study · 2025-05-24</small></header><h2>Analytical approach</h2><p>I compared a log-price model using log-area alone with a model that also includes bedrooms, bathrooms, stories, parking and main-road status. Archived in-sample R² rises from 0.3365 to 0.5815.</p><h2>Key considerations</h2><p class="note">The log-area coefficient is an elasticity, conditional on the other predictors in the multiple model. Higher in-sample R² is not evidence of out-of-sample predictive accuracy. Residual diagnostics, validation and data provenance matter; associations are not causal effects.</p><h2>Implementation and original results</h2><p class="muted">Selected excerpts from the original rendered R notebook. Code and outputs are preserved as archived; excerpts are not a standalone executable script. The underlying datasets and full R execution have not been independently verified.</p><h3>Preparing the variables</h3><p>I applied a log transformation to price and area because their histograms revealed strong right skew. I wanted to explore whether the transformation would improve the relationship and residual behavior.</p>
+<details><summary>Show original R code</summary><pre><code># Log transform
+df$log_price &lt;- log(df$price) 
+df$log_area &lt;- log(df$area)
+
+# Check normalilty again
+hist(df$log_price)</code></pre></details><figure><img src="figures/linear-regression/figure-1.png" alt="Original statistical visualization 1"><figcaption>Original notebook visualization 1</figcaption></figure><details><summary>Show original R code</summary><pre><code>hist(df$log_area)</code></pre></details><figure><img src="figures/linear-regression/figure-2.png" alt="Original statistical visualization 2"><figcaption>Original notebook visualization 2</figcaption></figure><details><summary>Show original R code</summary><pre><code># Linearity
+plot(log_price ~ log_area, data = df)</code></pre></details><figure><img src="figures/linear-regression/figure-3.png" alt="Original statistical visualization 3"><figcaption>Original notebook visualization 3</figcaption></figure><h3>Starting with a simple model</h3><p>I first modeled log price using log area alone. The estimated slope was 0.542, so a 1% increase in area was associated with approximately a 0.542% increase in price. The model explained 33.65% of the variation in log price.</p>
+<details><summary>Show original R code</summary><pre><code># Simple Regression: Area used to predict Price
+areaprice.lm &lt;- lm(log_price ~ log_area, data = df)
+summary(areaprice.lm)</code></pre></details><pre>## 
+## Call:
+## lm(formula = log_price ~ log_area, data = df)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -0.85689 -0.19815  0.00425  0.19114  0.89794 
+## 
+## Coefficients:
+##             Estimate Std. Error t value Pr(&gt;|t|)    
+## (Intercept) 10.71774    0.27685   38.71   &lt;2e-16 ***
+## log_area     0.54205    0.03266   16.59   &lt;2e-16 ***
+## ---
+## Signif. codes:  0 &#x27;***&#x27; 0.001 &#x27;**&#x27; 0.01 &#x27;*&#x27; 0.05 &#x27;.&#x27; 0.1 &#x27; &#x27; 1
+## 
+## Residual standard error: 0.3034 on 543 degrees of freedom
+## Multiple R-squared:  0.3365, Adjusted R-squared:  0.3353 
+## F-statistic: 275.4 on 1 and 543 DF,  p-value: &lt; 2.2e-16</pre><h3>Looking at residuals</h3><p>I noticed the reference line in the residuals-versus-fitted plot dipped at the right end, which raised questions about linearity and constant variance. The diagnostic results warranted caution rather than assuming the transformation resolved every issue.</p>
+<details><summary>Show original R code</summary><pre><code># Check for equal variances
+par(mfrow=c(2,2))
+plot(areaprice.lm)</code></pre></details><figure><img src="figures/linear-regression/figure-4.png" alt="Original statistical visualization 4"><figcaption>Original notebook visualization 4</figcaption></figure><h3>Adding meaningful predictors</h3><p>I kept the same log transformations for consistency and added bedrooms, bathrooms, stories, parking and main-road status. I chose not to log-transform bedrooms and bathrooms because they are small-range integer variables with meaningful units.</p>
+<details><summary>Show original R code</summary><pre><code># Feature Engineering
+df &lt;- df %&gt;%
+  mutate(
+    log_price = log(price),
+    log_area = log(area),
+    mainroad = as.factor(mainroad),
+    basement = as.factor(basement),
+  )
+
+# Fit the linear regression model
+saleprice.lm &lt;- lm(log_price ~ log_area + bedrooms + bathrooms + stories + parking + mainroad, data = df)
+
+# Get the model summary
+model_summary &lt;- summary(saleprice.lm)
+print(model_summary)</code></pre></details><pre>## 
+## Call:
+## lm(formula = log_price ~ log_area + bedrooms + bathrooms + stories + 
+##     parking + mainroad, data = df)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -0.79964 -0.13500  0.01139  0.14911  0.66844 
+## 
+## Coefficients:
+##             Estimate Std. Error t value Pr(&gt;|t|)    
+## (Intercept) 11.43945    0.23863  47.937  &lt; 2e-16 ***
+## log_area     0.36894    0.02957  12.476  &lt; 2e-16 ***
+## bedrooms     0.05273    0.01622   3.250  0.00122 ** 
+## bathrooms    0.19692    0.02315   8.505  &lt; 2e-16 ***
+## stories      0.09469    0.01354   6.991 8.11e-12 ***
+## parking      0.05600    0.01312   4.267 2.34e-05 ***
+## mainroadyes  0.14489    0.03211   4.512 7.88e-06 ***
+## ---
+## Signif. codes:  0 &#x27;***&#x27; 0.001 &#x27;**&#x27; 0.01 &#x27;*&#x27; 0.05 &#x27;.&#x27; 0.1 &#x27; &#x27; 1
+## 
+## Residual standard error: 0.2421 on 538 degrees of freedom
+## Multiple R-squared:  0.5815, Adjusted R-squared:  0.5768 
+## F-statistic: 124.6 on 6 and 538 DF,  p-value: &lt; 2.2e-16</pre><h3>Checking model diagnostics</h3><p>I checked variance inflation factors and residual plots. The archived VIF values were all below 5, but residual diagnostics and the ordering of observations still matter when evaluating independence.</p>
+<details><summary>Show original R code</summary><pre><code># Check for multicollinearity using VIF
+vif_values &lt;- vif(saleprice.lm)
+print(vif_values)</code></pre></details><pre>##  log_area  bedrooms bathrooms   stories   parking  mainroad 
+##  1.287658  1.330437  1.256029  1.281356  1.186370  1.163200</pre><details><summary>Show original R code</summary><pre><code># Plot all residuals
+par(mfrow = c(2, 2))
+plot(saleprice.lm)</code></pre></details><figure><img src="figures/linear-regression/figure-5.png" alt="Original statistical visualization 5"><figcaption>Original notebook visualization 5</figcaption></figure><details><summary>Show original R code</summary><pre><code>summary(areaprice.lm)</code></pre></details><pre>## 
+## Call:
+## lm(formula = log_price ~ log_area, data = df)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -0.85689 -0.19815  0.00425  0.19114  0.89794 
+## 
+## Coefficients:
+##             Estimate Std. Error t value Pr(&gt;|t|)    
+## (Intercept) 10.71774    0.27685   38.71   &lt;2e-16 ***
+## log_area     0.54205    0.03266   16.59   &lt;2e-16 ***
+## ---
+## Signif. codes:  0 &#x27;***&#x27; 0.001 &#x27;**&#x27; 0.01 &#x27;*&#x27; 0.05 &#x27;.&#x27; 0.1 &#x27; &#x27; 1
+## 
+## Residual standard error: 0.3034 on 543 degrees of freedom
+## Multiple R-squared:  0.3365, Adjusted R-squared:  0.3353 
+## F-statistic: 275.4 on 1 and 543 DF,  p-value: &lt; 2.2e-16</pre><details><summary>Show original R code</summary><pre><code>summary(saleprice.lm)</code></pre></details><pre>## 
+## Call:
+## lm(formula = log_price ~ log_area + bedrooms + bathrooms + stories + 
+##     parking + mainroad, data = df)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -0.79964 -0.13500  0.01139  0.14911  0.66844 
+## 
+## Coefficients:
+##             Estimate Std. Error t value Pr(&gt;|t|)    
+## (Intercept) 11.43945    0.23863  47.937  &lt; 2e-16 ***
+## log_area     0.36894    0.02957  12.476  &lt; 2e-16 ***
+## bedrooms     0.05273    0.01622   3.250  0.00122 ** 
+## bathrooms    0.19692    0.02315   8.505  &lt; 2e-16 ***
+## stories      0.09469    0.01354   6.991 8.11e-12 ***
+## parking      0.05600    0.01312   4.267 2.34e-05 ***
+## mainroadyes  0.14489    0.03211   4.512 7.88e-06 ***
+## ---
+## Signif. codes:  0 &#x27;***&#x27; 0.001 &#x27;**&#x27; 0.01 &#x27;*&#x27; 0.05 &#x27;.&#x27; 0.1 &#x27; &#x27; 1
+## 
+## Residual standard error: 0.2421 on 538 degrees of freedom
+## Multiple R-squared:  0.5815, Adjusted R-squared:  0.5768 
+## F-statistic: 124.6 on 6 and 538 DF,  p-value: &lt; 2.2e-16</pre><h3>Comparing the models</h3><p>The multiple model reduced residual sum of squares from 49.993 to 31.533. R² increased from 33.65% to 58.15%, and adjusted R² also increased. These are improvements in fit to the observed data.</p>
+<details><summary>Show original R code</summary><pre><code>anova(areaprice.lm, saleprice.lm)</code></pre></details><pre>## Analysis of Variance Table
+## 
+## Model 1: log_price ~ log_area
+## Model 2: log_price ~ log_area + bedrooms + bathrooms + stories + parking + 
+##     mainroad
+##   Res.Df    RSS Df Sum of Sq     F    Pr(&gt;F)    
+## 1    543 49.993                                 
+## 2    538 31.533  5     18.46 62.99 &lt; 2.2e-16 ***
+## ---
+## Signif. codes:  0 &#x27;***&#x27; 0.001 &#x27;**&#x27; 0.01 &#x27;*&#x27; 0.05 &#x27;.&#x27; 0.1 &#x27; &#x27; 1</pre><h2>What I took away</h2><p>In plain words, adding the housing characteristics explained more variation in log price than area alone. I also wanted the results to make sense in dollars, not just log units. An important next step would be to evaluate predictions on held-out data and carefully back-transform them to the original price scale.</p></main></body></html>

@@ -1,0 +1,166 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Analysis of Variance (ANOVA)</title><link rel="stylesheet" href="statistics.css"></head><body><main><a href="../../../index.html#portfolio">← Back to portfolio</a><header><p class="muted">STATISTICAL ANALYSIS & DATA MINING · R</p><h1>Analysis of Variance (ANOVA)</h1><p>Exploring agency type, distribution channel and interaction effects.</p><small>Sierra Horton · Graduate study · 2025-05-18</small></header><h2>Analytical approach</h2><p>I compared one-way and two-way ANOVA models and explored model selection and post-hoc comparisons on instructional travel insurance data.</p><h2>Key considerations</h2><p class="note">This is an assumption-diagnostic example, not a validated inference: Levene’s test rejects equal variance in the archived output, and group sizes are imbalanced. Transformation did not resolve the concern. Classical ANOVA and Tukey p-values should be interpreted cautiously; robust alternatives require further analysis. AIC weights are relative to the candidate set, not proof that a model is true.</p><h2>Implementation and original results</h2><p class="muted">Selected excerpts from the original rendered R notebook. Code and outputs are preserved as archived; excerpts are not a standalone executable script. The underlying datasets and full R execution have not been independently verified.</p><h3>Defining the question</h3><p>I wanted to know whether Net Sales differed by Agency Type and Distribution Channel, and whether the relationship with channel differed between airlines and travel agencies. I used one-way and two-way ANOVA models, including an interaction.</p>
+<details><summary>Show original R code</summary><pre><code># Show the data for one-way (Net.Sales and Agency Type) 
+ggplot(my_data) +
+  aes(x = Agency.Type, y = Net.Sales, color = Agency.Type) +
+  geom_jitter() +
+  theme(legend.position = &quot;none&quot;)</code></pre></details><figure><img src="figures/analysis-of-variance/figure-1.png" alt="Original statistical visualization 1"><figcaption>Original notebook visualization 1</figcaption></figure><details><summary>Show original R code</summary><pre><code># Do one-way ANOVA to get residuals for next steps
+res_aov &lt;- aov(Net.Sales ~ Agency.Type, data = my_data)
+
+par(mfrow = c(1, 2)) # combine plots
+
+# Histogram of residuals
+hist(res_aov$residuals, main = &quot;Histogram of Residuals&quot;, xlab = &quot;Residuals&quot;)
+
+# QQ-plot
+library(car)
+qqPlot(res_aov$residuals, id = FALSE, main = &quot;QQ Plot of Residuals&quot;)</code></pre></details><figure><img src="figures/analysis-of-variance/figure-2.png" alt="Original statistical visualization 2"><figcaption>Original notebook visualization 2</figcaption></figure><h3>Checking equal variances</h3><p>The residual plots and Levene’s test indicated that equal variances were not supported. I explored several transformations in the original exercise, including a log transformation, but the assumption remained problematic.</p>
+<details><summary>Show original R code</summary><pre><code># Equality of variance
+leveneTest(Net.Sales ~ Agency.Type, data = my_data) # uh oh significant</code></pre></details><pre>## Levene&#x27;s Test for Homogeneity of Variance (center = median)
+##          Df F value    Pr(&gt;F)    
+## group     1  587.14 &lt; 2.2e-16 ***
+##       60763                      
+## ---
+## Signif. codes:  0 &#x27;***&#x27; 0.001 &#x27;**&#x27; 0.01 &#x27;*&#x27; 0.05 &#x27;.&#x27; 0.1 &#x27; &#x27; 1</pre><h3>Comparing agency types</h3><p>The original descriptive results on the transformed scale showed a higher mean for Airlines (3.53) than Travel Agency (3.42), with greater variability for Airlines. These values are on the log scale, not in original sales units.</p>
+<details><summary>Show original R code</summary><pre><code># Plot 1: Boxplot of Net Sales by Agency Type
+plot1 &lt;- ggplot(my_data, aes(x = Agency.Type, y = Net.Sales)) +
+  geom_boxplot() +
+  labs(title = &quot;Box Plot of Net Sales by Agency Type&quot;, x = &quot;Agency Type&quot;, y = &quot;Net Sales&quot;)
+
+# Mean and standard deviation by agency type
+mean_sd &lt;- aggregate(Net.Sales ~ Agency.Type, data = my_data, function(x) round(c(mean = mean(x), sd = sd(x)), 2))
+#print(mean_sd)
+
+# Perform one-way ANOVA on Net Sales
+anova_results &lt;- aov(Net.Sales ~ Agency.Type, data = my_data)
+
+# Summarize the ANOVA results
+anova_summary &lt;- summary(anova_results)
+#print(anova_summary)
+
+# Perform Tukey&#x27;s HSD test for post-hoc analysis
+post_hoc_tukey &lt;- TukeyHSD(anova_results)
+#print(post_hoc_tukey)
+
+# Create a data frame for plotting means
+means_by_group &lt;- aggregate(Net.Sales ~ Agency.Type, data = my_data, FUN = mean)
+
+# Plot 2: Bar plot with error bars for confidence intervals
+plot2 &lt;- ggplot(means_by_group, aes(x = Agency.Type, y = Net.Sales)) +
+  geom_bar(stat = &#x27;identity&#x27;, position = &#x27;dodge&#x27;, fill = &#x27;steelblue&#x27;) +
+  geom_errorbar(aes(ymin = Net.Sales - 0.1, ymax = Net.Sales + 0.1), width = 0.2) +
+  labs(title = &#x27;Mean Net Sales by Agency Type&#x27;, x = &#x27;Agency Type&#x27;, y = &#x27;Mean Net Sales&#x27;) +
+  theme_minimal()
+
+# Arrange the plots in a 2x2 grid
+grid.arrange(plot1, plot2, ncol = 2, nrow = 1)</code></pre></details><figure><img src="figures/analysis-of-variance/figure-3.png" alt="Original statistical visualization 3"><figcaption>Original notebook visualization 3</figcaption></figure><h3>Examining group balance</h3><p>I checked the subgroup sizes before fitting the two-way model. Offline observations were substantially less common than online observations, which made the variance and residual assumptions especially important.</p>
+<details><summary>Show original R code</summary><pre><code># Check group samples
+table(my_data$Agency.Type, my_data$Distribution.Channel) #airlines - offline is a small subset group under 30, normality matters?</code></pre></details><pre>##                
+##                 Offline Online
+##   Airlines           13  17059
+##   Travel Agency    1065  42628</pre><details><summary>Show original R code</summary><pre><code># Save two-way as mod to get residuals
+mod &lt;- aov(Net.Sales ~ Agency.Type * Distribution.Channel, data = my_data)
+
+# Q-Q plot of residuals using base R
+#plot(mod, which = 2) #still not normal!
+
+# Q-Q plot of residuals using car package
+#qqPlot(mod$residuals, id = FALSE) # uh left tailed
+
+# Histogram of residuals 
+#hist(mod$residuals, main = &quot;Histogram of Residuals&quot;, xlab = &quot;Residuals&quot;, col = &quot;blue&quot;, border = &quot;black&quot;)
+
+# Kolmogorov-Smirnov test on residuals
+ks_test &lt;- lillie.test(mod$residuals)
+print(ks_test) #still significant, I have tried sqrt and box cox but it&#x27;s just....I need to move on I think I should control for this but I am only a beginner here.</code></pre></details><pre>## 
+##  Lilliefors (Kolmogorov-Smirnov) normality test
+## 
+## data:  mod$residuals
+## D = 0.077741, p-value &lt; 2.2e-16</pre><details><summary>Show original R code</summary><pre><code># Plot residuals from class example
+par(mfrow=c(2,2))
+plot(mod)</code></pre></details><figure><img src="figures/analysis-of-variance/figure-4.png" alt="Original statistical visualization 4"><figcaption>Original notebook visualization 4</figcaption></figure><h3>Evaluating the interaction</h3><p>I included an interaction to examine whether differences by distribution channel varied by agency type. The original model comparison favored the interaction model after log transformation, but this does not resolve the unequal-variance issue.</p>
+<details><summary>Show original R code</summary><pre><code># Two-way ANOVA with interaction saved as mod
+mod &lt;- aov(Net.Sales ~ Agency.Type * Distribution.Channel,
+  data = my_data
+)
+
+# print results
+summary(mod)</code></pre></details><pre>##                                     Df Sum Sq Mean Sq F value   Pr(&gt;F)    
+## Agency.Type                          1    141  141.04 237.850  &lt; 2e-16 ***
+## Distribution.Channel                 1     21   21.43  36.141 1.85e-09 ***
+## Agency.Type:Distribution.Channel     1      2    2.32   3.915   0.0479 *  
+## Residuals                        60761  36030    0.59                     
+## ---
+## Signif. codes:  0 &#x27;***&#x27; 0.001 &#x27;**&#x27; 0.01 &#x27;*&#x27; 0.05 &#x27;.&#x27; 0.1 &#x27; &#x27; 1</pre><details><summary>Show original R code</summary><pre><code># all combinations of agency type and distribution channel
+TukeyHSD(mod,
+  which = &quot;Agency.Type:Distribution.Channel&quot;
+)</code></pre></details><pre>##   Tukey multiple comparisons of means
+##     95% family-wise confidence level
+## 
+## Fit: aov(formula = Net.Sales ~ Agency.Type * Distribution.Channel, data = my_data)
+## 
+## $`Agency.Type:Distribution.Channel`
+##                                                   diff         lwr         upr
+## Travel Agency:Offline-Airlines:Offline      0.31434853 -0.23766851  0.86636557
+## Airlines:Online-Airlines:Offline            0.27737610 -0.27151138  0.82626358
+## Travel Agency:Online-Airlines:Offline       0.16636883 -0.38239329  0.71513094
+## Airlines:Online-Travel Agency:Offline      -0.03697243 -0.09945588  0.02551102
+## Travel Agency:Online-Travel Agency:Offline -0.14797971 -0.20935212 -0.08660729
+## Travel Agency:Online-Airlines:Online       -0.11100727 -0.12893005 -0.09308450
+##                                                p adj
+## Travel Agency:Offline-Airlines:Offline     0.4600815
+## Airlines:Online-Airlines:Offline           0.5640224
+## Travel Agency:Online-Airlines:Offline      0.8640756
+## Airlines:Online-Travel Agency:Offline      0.4253223
+## Travel Agency:Online-Travel Agency:Offline 0.0000000
+## Travel Agency:Online-Airlines:Online       0.0000000</pre><details><summary>Show original R code</summary><pre><code># Load necessary libraries
+library(ggplot2)
+library(ggpubr)
+library(Rmisc)
+library(gridExtra)
+
+# Plot 1: Line plot with means and standard errors
+plot1 &lt;- ggline(data = my_data, 
+                x = &quot;Agency.Type&quot;, 
+                y = &quot;Net.Sales&quot;, 
+                color = &quot;Distribution.Channel&quot;, 
+                add = c(&quot;mean_se&quot;)) +
+  labs(y = &quot;Mean of Net Sales&quot;, 
+       title = &quot;Mean Net Sales by Agency Type and Distribution Channel&quot;) +
+  theme_minimal()
+
+# Compute mean and standard error of the mean by subgroup
+summary_stat &lt;- summarySE(my_data,
+  measurevar = &quot;Net.Sales&quot;,
+  groupvars = c(&quot;Agency.Type&quot;, &quot;Distribution.Channel&quot;)
+)
+
+# Plot 2: Bar plot with means and standard errors
+plot2 &lt;- ggplot(summary_stat, aes(x = Agency.Type, y = Net.Sales, fill = Distribution.Channel)) +
+  geom_bar(position = position_dodge(), stat = &quot;identity&quot;) +
+  geom_errorbar(aes(ymin = Net.Sales - se, ymax = Net.Sales + se), # add error bars
+                width = 0.25, # width of error bars
+                position = position_dodge(.9)) +
+  labs(y = &quot;Mean of Net Sales&quot;, 
+       title = &quot;Mean Net Sales by Agency Type and Distribution Channel&quot;) +
+  theme_minimal()
+
+# Plot 3: Boxplot by Distribution Channel and Agency Type
+plot3 &lt;- ggplot(my_data) +
+  aes(x = Distribution.Channel, y = Net.Sales, fill = Agency.Type) +
+  geom_boxplot() +
+  labs(title = &quot;Net Sales by Distribution Channel and Agency Type&quot;, 
+       x = &quot;Distribution Channel&quot;, 
+       y = &quot;Net Sales&quot;)
+
+# Arrange the ggplot2 plots in a 2x2 grid
+grid.arrange(plot1, plot2, plot3, ncol = 1)</code></pre></details><figure><img src="figures/analysis-of-variance/figure-5.png" alt="Original statistical visualization 5"><figcaption>Original notebook visualization 5</figcaption></figure><details><summary>Show original R code</summary><pre><code># Plot the interaction plot separately
+# with(
+#   my_data,
+#   interaction.plot(Distribution.Channel, Agency.Type, Net.Sales, 
+#                    main = &quot;Interaction Plot&quot;, 
+#                    xlab = &quot;Distribution Channel&quot;, 
+#                    ylab = &quot;Net Sales&quot;)
+# )
+
+# Reset the plot
+par(mfrow = c(1, 1))</code></pre></details><h2>What I took away</h2><p>This exercise helped me recognize that model selection and valid inference are different tasks. AIC weights compare relative support among candidate models, not the percentage of variance explained. The original ANOVA and Tukey results are retained as instructional outputs, not as validated population conclusions.</p></main></body></html>

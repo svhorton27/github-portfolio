@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Sierra Horton" />
+  <meta name="dcterms.date" content="2026-07-16" />
+  <title>How Kia and Hyundai Thefts Reshaped Vehicle Theft in U.S. Cities</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="kia-article.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">How Kia and Hyundai Thefts Reshaped Vehicle Theft in
+U.S. Cities</h1>
+<p class="subtitle">Identifying emerging crime patterns through
+comparative urban analytics</p>
+<p class="author">Sierra Horton</p>
+<p class="date">2026-07-16</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#the-challenge" id="toc-the-challenge">The
+challenge</a></li>
+<li><a href="#key-findings" id="toc-key-findings">Key findings</a></li>
+<li><a href="#data-and-analytical-approach"
+id="toc-data-and-analytical-approach">Data and analytical
+approach</a></li>
+<li><a href="#a-brand-specific-shift" id="toc-a-brand-specific-shift">A
+brand-specific shift</a></li>
+<li><a href="#detecting-the-surge"
+id="toc-detecting-the-surge">Detecting the surge</a></li>
+<li><a href="#comparing-volume-and-concentration"
+id="toc-comparing-volume-and-concentration">Comparing volume and
+concentration</a></li>
+<li><a href="#did-the-decline-represent-recovery"
+id="toc-did-the-decline-represent-recovery">Did the decline represent
+recovery?</a></li>
+<li><a href="#insights-and-recommendations"
+id="toc-insights-and-recommendations">Insights and
+recommendations</a></li>
+<li><a href="#limitations-and-responsible-interpretation"
+id="toc-limitations-and-responsible-interpretation">Limitations and
+responsible interpretation</a></li>
+<li><a href="#source-and-reproducibility"
+id="toc-source-and-reproducibility">Source and reproducibility</a></li>
+<li><a href="#final-deliverables" id="toc-final-deliverables">Final
+deliverables</a>
+<ul>
+<li><a href="#final-infographic" id="toc-final-infographic">Final
+infographic</a></li>
+<li><a href="#source-code-and-documentation"
+id="toc-source-code-and-documentation">Source code and
+documentation</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><a href="../../index.html#portfolio">← Back to portfolio</a></p>
+<h2 id="the-challenge">The challenge</h2>
+<p>I wanted to understand whether Milwaukee’s vehicle-theft surge
+reflected a broad increase in crime or a change concentrated in
+particular vehicle makes. Using four historical datasets, I compared the
+city’s monthly theft composition with 13 other U.S. cities, evaluated
+the timing of the surge, and examined whether theft levels returned to
+their earlier baseline.</p>
+<p>The goal was to turn a complex public safety dataset into a clear,
+evidence-based story for city leaders and policymakers. The main
+comparison covers 2019–2022; a supplementary source extends through
+August 2023.</p>
+<h2 id="key-findings">Key findings</h2>
+<div class="finding-grid">
+<div class="finding">
+<p><strong>97.9%</strong></p>
+<p>Share of Milwaukee’s net vehicle-theft increase attributable
+arithmetically to additional Kia/Hyundai thefts, 2019–2022.</p>
+</div>
+<div class="finding">
+<p><strong>17 months</strong></p>
+<p>Lead over the next comparison city under the primary estimated surge
+rule.</p>
+</div>
+<div class="finding">
+<p><strong>66.5%</strong></p>
+<p>Share of Milwaukee’s reported vehicle thefts involving Kia/Hyundai in
+2021.</p>
+</div>
+</div>
+<figure>
+<img src="kia-figures/trend.png"
+alt="Monthly reported theft composition in Milwaukee. Source: original R analysis, 2019–2022." />
+<figcaption aria-hidden="true">Monthly reported theft composition in
+Milwaukee. Source: original R analysis, 2019–2022.</figcaption>
+</figure>
+<h2 id="data-and-analytical-approach">Data and analytical approach</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>Coverage in the original analysis</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Milwaukee CSV</td>
+<td>48 city-month records</td>
+<td>Local theft trends</td>
+</tr>
+<tr class="even">
+<td>Comparison-city CSV</td>
+<td>552 city-month records, 13 cities</td>
+<td>Peer benchmarking</td>
+</tr>
+<tr class="odd">
+<td>Motherboard VICE workbook</td>
+<td>70 locations, December 2019–August 2023</td>
+<td>Cross-source checks and recovery context</td>
+</tr>
+<tr class="even">
+<td>Police-agency CSV</td>
+<td>556 agencies, 2019–2022</td>
+<td>Broader total vehicle-theft context</td>
+</tr>
+</tbody>
+</table>
+<p>I standardized dates and vehicle categories, recalculated theft
+shares from counts, and assessed missingness, duplicates and reporting
+coverage. Annual shares are computed as the sum of Kia/Hyundai thefts
+divided by the sum of all vehicle thefts, not as an average of monthly
+percentages. The police-agency dataset does not distinguish vehicle
+makes, and overlapping sources are not interchangeable.</p>
+<details>
+<summary>
+Show R code: annual aggregation
+</summary>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mke_annual <span class="ot">&lt;-</span> mke <span class="sc">%&gt;%</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year) <span class="sc">%&gt;%</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">kia_hyundai =</span> <span class="fu">sum</span>(count_kia_hyundai_thefts),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">other_vehicles =</span> <span class="fu">sum</span>(count_other_thefts),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">total =</span> <span class="fu">sum</span>(total),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">months =</span> <span class="fu">n</span>(),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">kh_share =</span> kia_hyundai <span class="sc">/</span> total)</span></code></pre></div>
+</details>
+<h2 id="a-brand-specific-shift">A brand-specific shift</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th style="text-align: right;">Kia/Hyundai</th>
+<th style="text-align: right;">Other vehicles</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2019</td>
+<td style="text-align: right;">207</td>
+<td style="text-align: right;">3,281</td>
+<td style="text-align: right;">3,488</td>
+</tr>
+<tr class="even">
+<td>2020</td>
+<td style="text-align: right;">895</td>
+<td style="text-align: right;">3,649</td>
+<td style="text-align: right;">4,544</td>
+</tr>
+<tr class="odd">
+<td>2021</td>
+<td style="text-align: right;">6,971</td>
+<td style="text-align: right;">3,507</td>
+<td style="text-align: right;">10,478</td>
+</tr>
+<tr class="even">
+<td>2022</td>
+<td style="text-align: right;">4,679</td>
+<td style="text-align: right;">3,377</td>
+<td style="text-align: right;">8,056</td>
+</tr>
+</tbody>
+</table>
+<p>Between 2019 and 2022, total reported theft increased by 4,568, of
+which 4,472 were additional Kia/Hyundai thefts. Other-vehicle theft
+increased by just 96. This decomposition describes the composition of
+the increase; it does not establish its cause.</p>
+<figure>
+<img src="kia-figures/contribution.png"
+alt="Contribution to Milwaukee’s net theft increase." />
+<figcaption aria-hidden="true">Contribution to Milwaukee’s net theft
+increase.</figcaption>
+</figure>
+<h2 id="detecting-the-surge">Detecting the surge</h2>
+<p>To compare cities with different baseline levels, I defined an
+exploratory surge as two successive monthly observations above the
+greater of twice the mean share in the first six observed months or that
+baseline plus three percentage points. This is an analyst-defined
+signal, not an official event date.</p>
+<p>Milwaukee crossed the primary threshold in September 2020; the next
+comparison city crossed it in February 2022. Milwaukee remained earliest
+under the three alternative threshold combinations tested, although the
+estimated month varied. Some cities have shorter observation histories,
+so this does not establish the earliest surge nationally.</p>
+<figure>
+<img src="kia-figures/onset.png"
+alt="Original city-relative surge estimates." />
+<figcaption aria-hidden="true">Original city-relative surge
+estimates.</figcaption>
+</figure>
+<h2 id="comparing-volume-and-concentration">Comparing volume and
+concentration</h2>
+<p>In 2022, Milwaukee had the highest Kia/Hyundai share (58.1%) among
+the 14 cities with complete reporting. Raw theft volume and the share
+involving a particular make answer different questions. In the treemap,
+tile size represents total reported theft and color represents
+Kia/Hyundai concentration.</p>
+<figure>
+<img src="kia-figures/treemap.png"
+alt="Total theft and Kia/Hyundai share in the 14-city comparison." />
+<figcaption aria-hidden="true">Total theft and Kia/Hyundai share in the
+14-city comparison.</figcaption>
+</figure>
+<p>In each city’s highest observed Kia/Hyundai theft year, Milwaukee’s
+share was approximately 67%, compared with an unweighted peer-city
+average of approximately 23%.</p>
+<figure>
+<img src="kia-figures/composition.png"
+alt="Peak-year composition; peer average excludes Milwaukee." />
+<figcaption aria-hidden="true">Peak-year composition; peer average
+excludes Milwaukee.</figcaption>
+</figure>
+<h2 id="did-the-decline-represent-recovery">Did the decline represent
+recovery?</h2>
+<p>Reported Milwaukee Kia/Hyundai thefts fell by 32.9% between 2021 and
+2022, but the 2022 count was still substantially higher than in 2019.
+The original recovery visualization compares the final three-month
+average with the 2019 monthly average. A decline from peak is not
+equivalent to a return to baseline.</p>
+<figure>
+<img src="kia-figures/recovery.png"
+alt="Historical post-peak trajectory through December 2022." />
+<figcaption aria-hidden="true">Historical post-peak trajectory through
+December 2022.</figcaption>
+</figure>
+<h2 id="insights-and-recommendations">Insights and recommendations</h2>
+<p>The analysis suggests a role for consistent vehicle-make reporting,
+monitoring departures from local historical baselines, and evaluating
+prevention initiatives using comparable reporting periods. Early alerts
+should be investigated before they are treated as evidence of a
+sustained change. Resource and policy decisions require additional
+contextual evidence, including local reporting practices and
+intervention evaluations.</p>
+<h2 id="limitations-and-responsible-interpretation">Limitations and
+responsible interpretation</h2>
+<ul>
+<li>The sources cover different observation periods and reporting
+jurisdictions; some cities lack early historical data.</li>
+<li>Counts and shares are not theft risk per registered vehicle or
+population. Vehicle exposure denominators are not available here.</li>
+<li>The estimated onset rule is exploratory, and the city sample is not
+nationally representative.</li>
+<li>The original source comparison found discrepancies between
+overlapping counts. Sources should not be merged as if identical.</li>
+<li>Correlations and descriptive changes do not establish causal
+mechanisms or the effectiveness of interventions.</li>
+<li>The study describes historical conditions, not current theft
+levels.</li>
+</ul>
+<h2 id="source-and-reproducibility">Source and reproducibility</h2>
+<p>Sources: class-provided Milwaukee and comparison-city theft CSVs,
+police-agency data, and the Motherboard VICE News Kia Hyundai Theft Data
+workbook. The original analysis was completed in July 2026 using R,
+tidyverse, lubridate, janitor, ggplot2, gt and treemapify.</p>
+<p><a href="kia-analysis.Rmd">Original R Markdown source</a></p>
+<p>The figures are preserved from the original rendered report. Headline
+calculations and surge sensitivity were independently checked; full R
+execution remains unverified. Raw source redistribution permissions have
+not been confirmed.</p>
+<h2 id="final-deliverables">Final deliverables</h2>
+<p>I brought six visualizations together for city leaders and
+policymakers. Red identifies Kia/Hyundai theft or concentration, while
+gray provides context. The original national framing should be read as a
+comparison of selected cities, not a nationally representative
+sample.</p>
+<h3 id="final-infographic">Final infographic</h3>
+<div class="deliverable-preview">
+<figure>
+<img src="kia-figures/infographic.png"
+alt="Original final infographic." />
+<figcaption aria-hidden="true">Original final infographic.</figcaption>
+</figure>
+<p><a href="kia-figures/infographic.pdf" class="deliverable-link">View
+full-size infographic (PDF)</a></p>
+</div>
+<h3 id="source-code-and-documentation">Source code and
+documentation</h3>
+<p><a
+href="https://github.com/svhorton27/kia-hyundai-theft-analysis/tree/main/kia-repository-final"
+class="deliverable-link">Explore the complete project on GitHub</a></p>
+<p><a href="../../index.html#portfolio">← Back to portfolio</a></p>
+</body>
+</html>

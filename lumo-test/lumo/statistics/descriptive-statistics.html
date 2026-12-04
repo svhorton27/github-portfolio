@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Descriptive Statistics &amp; Distributions</title><link rel="stylesheet" href="statistics.css"></head><body><main><a href="../../../index.html#portfolio">← Back to portfolio</a><header><p class="muted">STATISTICAL ANALYSIS & DATA MINING · R</p><h1>Descriptive Statistics &amp; Distributions</h1><p>Examining central tendency, dispersion and distribution shape in retail sales.</p><small>Sierra Horton · Graduate study · 2025-03-30</small></header><h2>Analytical approach</h2><p>I compared unit price, quantity and total sales using Q–Q plots, histograms and summary statistics.</p><h2>Key considerations</h2><p class="note">Skewness describes asymmetry, while kurtosis describes tail behavior relative to a reference distribution; kurtosis alone does not establish bimodality. Non-normal raw variables do not automatically invalidate every statistical method.</p><h2>Implementation and original results</h2><p class="muted">Selected excerpts from the original rendered R notebook. Code and outputs are preserved as archived; excerpts are not a standalone executable script. The underlying datasets and full R execution have not been independently verified.</p><h3>Checking distribution shape</h3><p>I started with Q-Q plots for UnitPrice, Quantity and TotalSales. All three showed departures from a normal distribution, with the most noticeable upper-tail departures in TotalSales.</p>
+<details><summary>Show original R code</summary><pre><code># Load necessary libraries
+library(ggplot2)
+library(readr)
+
+# Load the data
+data &lt;- read_csv(&quot;sales_data_sample.csv&quot;)
+
+# Create QQ plots
+par(mfrow = c(1, 3)) # Set up the plotting area to have 3 plots in one row
+
+# QQ plot for UnitPrice
+qqnorm(data$UnitPrice, main = &quot;QQ Plot for UnitPrice&quot;)
+qqline(data$UnitPrice, col = &quot;red&quot;)
+
+# QQ plot for Quantity
+qqnorm(data$Quantity, main = &quot;QQ Plot for Quantity&quot;)
+qqline(data$Quantity, col = &quot;red&quot;)
+
+# QQ plot for TotalSales
+qqnorm(data$TotalSales, main = &quot;QQ Plot for TotalSales&quot;)
+qqline(data$TotalSales, col = &quot;red&quot;)</code></pre></details><figure><img src="figures/descriptive-statistics/figure-1.png" alt="Original statistical visualization 1"><figcaption>Original notebook visualization 1</figcaption></figure><details><summary>Show original R code</summary><pre><code># Load necessary libraries
+library(ggplot2)  # Create visuals
+library(readr)    # Load data
+
+# Load the data
+data &lt;- read_csv(&quot;sales_data_sample.csv&quot;)
+
+# Calculate measures of central tendency for UnitPrice
+mean_unitprice &lt;- mean(data$UnitPrice, na.rm = TRUE)
+median_unitprice &lt;- median(data$UnitPrice, na.rm = TRUE)
+mode_unitprice &lt;- as.numeric(names(sort(table(data$UnitPrice), decreasing = TRUE)[1]))
+
+# Create histogram for UnitPrice with vertical lines for mean, median, and mode
+plot_unitprice_with_lines &lt;- ggplot(data, aes(x = UnitPrice)) +
+  geom_histogram(aes(y = ..density..), binwidth = 3, fill = &quot;lightblue&quot;, color = &quot;black&quot;) +
+  geom_vline(aes(xintercept = mean_unitprice, color = &quot;Mean&quot;), linetype = &quot;dashed&quot;, size = 1) +
+  geom_vline(aes(xintercept = median_unitprice, color = &quot;Median&quot;), linetype = &quot;dashed&quot;, size = 1) +
+  geom_vline(aes(xintercept = mode_unitprice, color = &quot;Mode&quot;), linetype = &quot;dashed&quot;, size = 1) +
+  scale_color_manual(name = &quot;Statistics&quot;, values = c(&quot;Mean&quot; = &quot;red&quot;, &quot;Median&quot; = &quot;green&quot;, &quot;Mode&quot; = &quot;blue&quot;)) +
+  ggtitle(&quot;Histogram of UnitPrice with Mean, Median, and Mode&quot;) +
+  xlab(&quot;Unit Price&quot;) +
+  ylab(&quot;Density&quot;) +
+  theme_minimal()
+
+# Calculate measures of central tendency for Quantity
+mean_quantity &lt;- mean(data$Quantity, na.rm = TRUE)
+median_quantity &lt;- median(data$Quantity, na.rm = TRUE)
+mode_quantity &lt;- as.numeric(names(sort(table(data$Quantity), decreasing=TRUE)[1]))
+
+# Create histogram for Quantity with vertical lines for mean, median, and mode
+plot_quantity &lt;- ggplot(data, aes(x=Quantity)) +
+  geom_histogram(aes(y=..density..), binwidth=1, fill=&quot;lightblue&quot;, color=&quot;black&quot;) +
+  geom_vline(aes(xintercept=mean_quantity, color=&quot;Mean&quot;), linetype=&quot;dashed&quot;, size=1) +
+  geom_vline(aes(xintercept=median_quantity, color=&quot;Median&quot;), linetype=&quot;dashed&quot;, size=1) +
+  geom_vline(aes(xintercept=mode_quantity, color=&quot;Mode&quot;), linetype=&quot;dashed&quot;, size=1) +
+  scale_color_manual(name=&quot;Statistics&quot;, values=c(&quot;Mean&quot;=&quot;red&quot;, &quot;Median&quot;=&quot;green&quot;, &quot;Mode&quot;=&quot;blue&quot;)) +
+  ggtitle(&quot;Histogram of Quantity with Mean, Median, and Mode&quot;) +
+  xlab(&quot;Quantity&quot;) +
+  ylab(&quot;Density&quot;) +
+  theme_minimal()
+
+# Calculate measures of central tendency for TotalSales
+mean_totalsales &lt;- mean(data$TotalSales, na.rm = TRUE)
+median_totalsales &lt;- median(data$TotalSales, na.rm = TRUE)
+mode_totalsales &lt;- as.numeric(names(sort(table(data$TotalSales), decreasing=TRUE)[1]))
+
+# Create histogram for TotalSales with vertical lines for mean, median, and mode
+plot_totalsales_with_lines &lt;- ggplot(data, aes(x=TotalSales)) +
+  geom_histogram(aes(y=..density..), binwidth=50, fill=&quot;lightblue&quot;, color=&quot;black&quot;) +
+  geom_vline(aes(xintercept=mean_totalsales, color=&quot;Mean&quot;), linetype=&quot;dashed&quot;, size=1) +
+  geom_vline(aes(xintercept=median_totalsales, color=&quot;Median&quot;), linetype=&quot;dashed&quot;, size=1) +
+  geom_vline(aes(xintercept=mode_totalsales, color=&quot;Mode&quot;), linetype=&quot;dashed&quot;, size=1) +
+  scale_color_manual(name=&quot;Statistics&quot;, values=c(&quot;Mean&quot;=&quot;red&quot;, &quot;Median&quot;=&quot;green&quot;, &quot;Mode&quot;=&quot;blue&quot;)) +
+  ggtitle(&quot;Histogram of TotalSales with Mean, Median, and Mode&quot;) +
+  xlab(&quot;Total Sales&quot;) +
+  ylab(&quot;Density&quot;) +
+  theme_minimal()
+
+# Print the measures of central tendency for UnitPrice
+cat(&quot;UnitPrice - Mean:&quot;, mean_unitprice, &quot;, Median:&quot;, median_unitprice, &quot;, Mode:&quot;, mode_unitprice, &quot;\n&quot;)</code></pre></details><pre>## UnitPrice - Mean: 52.41345 , Median: 50.97 , Mode: 19.23</pre><h3>Understanding the typical observation</h3><p>I compared the mean, median and mode rather than relying on one measure. The mode of Quantity was 1, which made me wonder whether it would be more useful to examine quantity separately by product.</p>
+<details><summary>Show original R code</summary><pre><code># Print the measures of central tendency for Quantity
+cat(&quot;Quantity - Mean:&quot;, mean_quantity, &quot;, Median:&quot;, median_quantity, &quot;, Mode:&quot;, mode_quantity, &quot;\n&quot;)</code></pre></details><pre>## Quantity - Mean: 9.591919 , Median: 9 , Mode: 1</pre><details><summary>Show original R code</summary><pre><code># Print the measures of central tendency for TotalSales
+cat(&quot;TotalSales - Mean:&quot;, mean_totalsales, &quot;, Median:&quot;, median_totalsales, &quot;, Mode:&quot;, mode_totalsales, &quot;\n&quot;)</code></pre></details><pre>## TotalSales - Mean: 409.053 , Median: 271.145 , Mode: 22.22</pre><h3>Reading the distributions</h3><p>For UnitPrice, the mean was 52.41 and the median was 50.97. I compared the histogram with a theoretical normal curve to see where the actual values differed; the shape matters when choosing a measure of center.</p>
+<details><summary>Show original R code</summary><pre><code># Print the plots
+print(plot_unitprice_with_lines)</code></pre></details><figure><img src="figures/descriptive-statistics/figure-2.png" alt="Original statistical visualization 2"><figcaption>Original notebook visualization 2</figcaption></figure><details><summary>Show original R code</summary><pre><code>print(plot_quantity)</code></pre></details><figure><img src="figures/descriptive-statistics/figure-3.png" alt="Original statistical visualization 3"><figcaption>Original notebook visualization 3</figcaption></figure><details><summary>Show original R code</summary><pre><code>print(plot_totalsales_with_lines)</code></pre></details><figure><img src="figures/descriptive-statistics/figure-4.png" alt="Original statistical visualization 4"><figcaption>Original notebook visualization 4</figcaption></figure><h3>Quantifying variability</h3><p>I also calculated the range, standard deviation and interquartile range. For UnitPrice, the middle 50% fell between 26.74 and 77.19. For Quantity, the corresponding interval was 4 to 15.</p>
+<details><summary>Show original R code</summary><pre><code>#measures for printing the table of measures of dispersion
+# Calculate measures of dispersion for UnitPrice
+range_unitprice &lt;- max(data$UnitPrice, na.rm = TRUE) - min(data$UnitPrice, na.rm = TRUE)
+variance_unitprice &lt;- var(data$UnitPrice, na.rm = TRUE)
+std_dev_unitprice &lt;- sd(data$UnitPrice, na.rm = TRUE)
+iqr_unitprice &lt;- IQR(data$UnitPrice, na.rm = TRUE)
+
+# Calculate measures of dispersion for Quantity
+range_quantity &lt;- max(data$Quantity, na.rm = TRUE) - min(data$Quantity, na.rm = TRUE)
+variance_quantity &lt;- var(data$Quantity, na.rm = TRUE)
+std_dev_quantity &lt;- sd(data$Quantity, na.rm = TRUE)
+iqr_quantity &lt;- IQR(data$Quantity, na.rm = TRUE)
+
+# Calculate measures of dispersion for TotalSales
+range_totalsales &lt;- max(data$TotalSales, na.rm = TRUE) - min(data$TotalSales, na.rm = TRUE)
+variance_totalsales &lt;- var(data$TotalSales, na.rm = TRUE)
+std_dev_totalsales &lt;- sd(data$TotalSales, na.rm = TRUE)
+iqr_totalsales &lt;- IQR(data$TotalSales, na.rm = TRUE)
+
+# Print the measures of dispersion 
+cat(&quot;UnitPrice Measures of Dispersion - Range:&quot;, range_unitprice, &quot;, Variance:&quot;, variance_unitprice, &quot;, Standard Deviation:&quot;, std_dev_unitprice, &quot;, IQR:&quot;, iqr_unitprice, &quot;\n&quot;)</code></pre></details><pre>## UnitPrice Measures of Dispersion - Range: 143.1 , Variance: 823.2386 , Standard Deviation: 28.69213 , IQR: 50.455</pre><details><summary>Show original R code</summary><pre><code>cat(&quot;Quantity Measures of Dispersion - Range:&quot;, range_quantity, &quot;, Variance:&quot;, variance_quantity, &quot;, Standard Deviation:&quot;, std_dev_quantity, &quot;, IQR:&quot;, iqr_quantity, &quot;\n&quot;)</code></pre></details><pre>## Quantity Measures of Dispersion - Range: 18 , Variance: 32.08819 , Standard Deviation: 5.664644 , IQR: 11</pre><details><summary>Show original R code</summary><pre><code>cat(&quot;TotalSales Measures of Dispersion - Range:&quot;, range_totalsales, &quot;, Variance:&quot;, variance_totalsales, &quot;, Standard Deviation:&quot;, std_dev_totalsales, &quot;, IQR:&quot;, iqr_totalsales, &quot;\n&quot;)</code></pre></details><pre>## TotalSales Measures of Dispersion - Range: 1886.515 , Variance: 161608.2 , Standard Deviation: 402.0052 , IQR: 502.21</pre><h2>What I took away</h2><p>TotalSales had a median of 271.14 and an interquartile interval of 99.90 to 602.12. Looking at the distribution and the middle 50% together gives more context than reporting an average alone.</p></main></body></html>

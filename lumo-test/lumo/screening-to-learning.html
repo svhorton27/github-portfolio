@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Sierra Horton" />
+  <title>Screening to Learning</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="screening-article.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Screening to Learning</h1>
+<p class="subtitle">Bridging the gap between developmental screening and
+instruction with Generative AI</p>
+<p class="author">Sierra Horton</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#the-educational-challenge"
+id="toc-the-educational-challenge">The educational challenge</a></li>
+<li><a href="#understanding-the-educators-workflow"
+id="toc-understanding-the-educators-workflow">Understanding the
+educator’s workflow</a></li>
+<li><a href="#designing-the-solution"
+id="toc-designing-the-solution">Designing the solution</a></li>
+<li><a href="#why-generative-ai" id="toc-why-generative-ai">Why
+Generative AI?</a></li>
+<li><a href="#system-architecture" id="toc-system-architecture">System
+architecture</a></li>
+<li><a href="#model-development" id="toc-model-development">Model
+development</a></li>
+<li><a href="#learning-from-model-failures"
+id="toc-learning-from-model-failures">Learning from model
+failures</a></li>
+<li><a href="#model-evaluation" id="toc-model-evaluation">Model
+evaluation</a>
+<ul>
+<li><a href="#training-progress" id="toc-training-progress">Training
+progress</a></li>
+</ul></li>
+<li><a href="#the-final-application" id="toc-the-final-application">The
+final application</a></li>
+<li><a href="#responsible-ai-and-future-development"
+id="toc-responsible-ai-and-future-development">Responsible AI and future
+development</a></li>
+<li><a href="#final-deliverables" id="toc-final-deliverables">Final
+deliverables</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</nav>
+<p><a href="../../index.html#portfolio">← Back to portfolio</a></p>
+<h2 id="the-educational-challenge">The educational challenge</h2>
+<p>Throughout my experience in early childhood education, research and
+evaluation, I have developed an appreciation for the importance of using
+assessment data to inform instruction. Screening tools provide
+information about the skills a child has demonstrated and opportunities
+for additional practice. Collecting this information, however, is only
+the first step.</p>
+<p>Educators still need to interpret the recorded results, identify a
+learning focus, connect that focus to developmental guidance and plan an
+activity. I wanted to explore how Generative AI could support that
+process without replacing professional judgment.</p>
+<h2 id="understanding-the-educators-workflow">Understanding the
+educator’s workflow</h2>
+<p>Consider a three-year-old who demonstrated an understanding of two
+and three but did not demonstrate an understanding of five on a
+number-concept screening task. The screening record identifies a
+specific opportunity for practice, but does not itself provide the
+instructional activity. An educator still needs to decide what to try
+and what to observe.</p>
+<p>My goal was to make that next step easier to identify: translate the
+recorded skill into a practical activity, explain why it was selected
+and provide a reference to relevant developmental guidance. I have not
+measured time savings or learning outcomes.</p>
+<h2 id="designing-the-solution">Designing the solution</h2>
+<p>I built Screening to Learning, a Streamlit prototype that supports
+one three-year-old screening form, ages 36–47 months, and three
+number-concept items. The educator uploads a completed PDF and receives
+a suggested activity only when the implemented checks pass. The
+application provides an observation prompt, the recorded evidence and an
+ELOF reference. The educator remains responsible for reviewing the
+suggestion.</p>
+<figure>
+<img src="../../assets/ai/cover.svg"
+alt="From screening evidence to instructional guidance" />
+<figcaption aria-hidden="true">From screening evidence to instructional
+guidance</figcaption>
+</figure>
+<h2 id="why-generative-ai">Why Generative AI?</h2>
+<p>A rule-based system could identify an item and return a predefined
+activity. I wanted to explore whether a language model could use
+recorded evidence and retrieved developmental guidance to draft
+natural-language recommendations. The prototype uses deterministic rules
+to check the focus; the first explicitly not-demonstrated item is
+selected in a fixed prototype order, not a developmental ranking. The
+generated activity must remain consistent with the selected item.</p>
+<p>The flexibility of generation also introduces a problem: an answer
+can sound convincing and still recommend the wrong skill. This became
+the central challenge in my model evaluation.</p>
+<h2 id="system-architecture">System architecture</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Read the PDF</td>
+<td>GPT-4.1 mini interprets recorded age and item markings using the
+uploaded PDF and enlarged images.</td>
+</tr>
+<tr class="even">
+<td>Validate extraction</td>
+<td>JSON schema, supported form, age and evidence checks; missing or
+unclear entries require clarification.</td>
+</tr>
+<tr class="odd">
+<td>Retrieve guidance</td>
+<td>TF-IDF and cosine similarity rank ten ELOF preschool mathematics
+passages, using the 36–48-month progression.</td>
+</tr>
+<tr class="even">
+<td>Generate</td>
+<td>Locally loaded, fully fine-tuned SmolLM2-135M-Instruct creates a
+structured recommendation.</td>
+</tr>
+<tr class="odd">
+<td>Validate response</td>
+<td>Check decision, selected item, quantities, evidence and retrieved
+reference. One correction is allowed; unsupported responses are
+withheld.</td>
+</tr>
+<tr class="even">
+<td>Present</td>
+<td>Streamlit displays an accepted activity for educator review.</td>
+</tr>
+</tbody>
+</table>
+<p>OpenAI reads the PDF; the saved local model generates the activity.
+The prototype does not use a vector database or embedding model for
+retrieval. The source code requests deletion of the uploaded API file
+after extraction, but deletion can fail and does not eliminate all
+privacy considerations.</p>
+<h2 id="model-development">Model development</h2>
+<p>I continued training from my saved model rather than starting over.
+The original split contained 75 constructed records, including 37
+clarification cases and only one all-demonstrated case. The number-focus
+categories had 15, 12 and 10 records respectively. I considered the
+uneven distribution and repeated wording when deciding what to
+change.</p>
+<p>I created 60 variations per response category, for 300 training
+records covering 75 unique status patterns. Ages and activity phrasing
+varied. These are constructed examples, not observations from 300
+children. Validation and test each contained 25 distinct status patterns
+excluded from training. All-demonstrated cases remained in training.</p>
+<h2 id="learning-from-model-failures">Learning from model failures</h2>
+<p>One result that stood out to me was the earlier validation token
+accuracy of about 99.77%. That looked strong, but the model still
+selected the wrong skill in some recommendations. It could get most of
+the wording right while getting the item or number wrong.</p>
+<p>In one recorded starting-model example, two and three were
+demonstrated and five was not demonstrated, yet the model selected two.
+I wanted errors with greater consequences for the recommendation to
+contribute more to the training objective.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Completion token category</th>
+<th style="text-align: right;">Relative loss weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Decision</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td>Selected item</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr class="odd">
+<td>Quantity</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Other completion tokens</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Prompt and padding tokens were excluded from the loss. I used
+full-parameter continued fine-tuning: all 134,515,008 parameters
+remained trainable. Training ran for six epochs, 450 optimizer steps, at
+a learning rate of 0.00005 with batch size one and four accumulated
+batches. I selected the checkpoint using validation generations,
+prioritizing the weakest number-focus category before activity and
+overall performance.</p>
+<p>Because the loss weighting changed, a lower loss cannot establish
+that the revised model is better than the original. I needed to examine
+complete generated responses.</p>
+<h2 id="model-evaluation">Model evaluation</h2>
+<figure>
+<img src="../../assets/ai/evaluation.png"
+alt="Recorded benchmark comparison" />
+<figcaption aria-hidden="true">Recorded benchmark
+comparison</figcaption>
+</figure>
+<table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Starting model</th>
+<th style="text-align: right;">Revised model</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Valid structured responses</td>
+<td style="text-align: right;">25/25</td>
+<td style="text-align: right;">25/25</td>
+</tr>
+<tr class="even">
+<td>Cases passing all implemented checks</td>
+<td style="text-align: right;">18/25</td>
+<td style="text-align: right;">24/25</td>
+</tr>
+<tr class="odd">
+<td>Activity cases passing</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">12/12</td>
+</tr>
+<tr class="even">
+<td>Additional age/skill regression checks</td>
+<td style="text-align: right;">Not measured</td>
+<td style="text-align: right;">9/9</td>
+</tr>
+</tbody>
+</table>
+<p>The revised model passed all five cases for two, all four for three
+and all three for five. It passed 12 of 13 clarification cases. The
+combined benchmark pass rate improved from 72% to 96%, while schema
+validity was already 100%. Generation was greedy and did not use the
+app’s correction retry in this comparison.</p>
+<p>I changed training balance, activity wording and loss weighting
+together, so I cannot isolate which change caused the improvement.
+Earlier test results motivated the revision; the reused benchmark is not
+an independent final evaluation. The nine additional checks include
+patterns that appeared in training and are reported separately.</p>
+<h3 id="training-progress">Training progress</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Epoch</th>
+<th style="text-align: right;">Validation pass rate</th>
+<th style="text-align: right;">Activity pass rate</th>
+<th style="text-align: right;">Weakest focus rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">92%</td>
+<td style="text-align: right;">83.3%</td>
+<td style="text-align: right;">50%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2–6 (each)</td>
+<td style="text-align: right;">96%</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+</tbody>
+</table>
+<p>The recorded run met the project release criteria: complete
+structure, at least 92% combined test pass rate, at least 80% per
+number-focus category and all nine additional checks. These thresholds
+are prototype criteria rather than evidence of educational
+effectiveness.</p>
+<h2 id="the-final-application">The final application</h2>
+<p>In the recorded example, the age was 38 months. Two and three were
+demonstrated, while five was not demonstrated. The revised app displayed
+the following recommendation for practice with groups of five.</p>
+<figure>
+<img src="../../assets/ai/recommendation.png"
+alt="Cropped original recorded application output" />
+<figcaption aria-hidden="true">Original recorded recommendation
+screenshot from the final presentation</figcaption>
+</figure>
+<p>This example illustrates the intended workflow: a teacher can review
+an activity, observe the child’s response and trace the suggested focus
+back to recorded evidence and the ELOF goal. It is a recorded result,
+not a live prediction.</p>
+<h2 id="responsible-ai-and-future-development">Responsible AI and future
+development</h2>
+<p>The project supports practice planning, not diagnosis, eligibility or
+placement decisions. The current evaluation is small and constructed,
+one clarification case failed, no all-demonstrated cases appeared in the
+test set and only one completed PDF example is documented. Automatic
+checks cannot guarantee extraction accuracy, activity quality or
+educational effectiveness.</p>
+<p>I would next test independent examples, more document conditions and
+age forms, and ask educators to evaluate the relevance and usefulness of
+suggested activities. A comparison with a rule-based baseline would help
+determine when generation adds value. Public demonstrations should use
+synthetic or properly de-identified records; permissions for
+redistribution of assessment materials and safeguards for sending
+documents to an external service should be reviewed.</p>
+<h2 id="final-deliverables">Final deliverables</h2>
+<p>The original application source, executed model-development report
+and presentation document the prototype. The revised presentation adds
+the educational challenge before the technical workflow. This portfolio
+page summarizes recorded results; the model has not been rerun here. A
+public source repository and live demonstration are not yet
+available.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Horton, S. (2026). <em>Screening to Learning: Final Model
+Development and Evaluation</em>, pp. 1–7; <em>Screening to
+Learning</em>, final presentation, slides 2–6; supplied application code
+and recorded starting-model output.</li>
+<li>Office of Head Start. (2015). <em>Head Start Early Learning Outcomes
+Framework: Ages Birth to Five</em>. P-MATH 3, supplied framework PDF
+page 61.</li>
+<li>Bahree, A. (2024). <em>Generative AI in Action</em>, chapter 9.
+Manning.</li>
+<li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep
+Learning</em>, chapters 5 and 7. MIT Press.</li>
+</ul>
+</body>
+</html>

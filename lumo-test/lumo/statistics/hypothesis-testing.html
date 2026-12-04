@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hypothesis Testing with T-Tests</title><link rel="stylesheet" href="statistics.css"></head><body><main><a href="../../../index.html#portfolio">← Back to portfolio</a><header><p class="muted">STATISTICAL ANALYSIS & DATA MINING · R</p><h1>Hypothesis Testing with T-Tests</h1><p>Comparing candy consumption between two groups in an instructional example.</p><small>Sierra Horton · Graduate study · 2025-05-03</small></header><h2>Analytical approach</h2><p>I used a directional independent-samples t-test to examine whether candy consumption was higher in the television group. The original output reports means of 8.6 and 7.6, with a one-sided p-value of 0.2494.</p><h2>Key considerations</h2><p class="note">This result does not provide sufficient evidence at the 5% level for the directional hypothesis. The variance-test p-value of 0.9016 does not establish equal population variances; a Welch test is an alternative. The example is small and should not be generalized beyond its design.</p><h2>Implementation and original results</h2><p class="muted">Selected excerpts from the original rendered R notebook. Code and outputs are preserved as archived; excerpts are not a standalone executable script. The underlying datasets and full R execution have not been independently verified.</p><h3>Choosing the test</h3><p>The question in this instructional example was whether watching TV increases candy corn consumption. Because the two groups were separate and the hypothesis specified an increase, I chose a one-tailed independent-samples t-test.</p>
+<details><summary>Show original R code</summary><pre><code>library(tidyverse)
+
+# Vectors
+withtv &lt;- c(12, 7, 3, 11, 8, 5, 14, 7, 9, 10)
+withouttv &lt;- c(8, 7, 4, 14, 6, 7, 12, 5, 5, 8)
+
+par(mfrow = c(1, 2))
+
+# Visualize normality with QQ plot, check spread
+qqnorm(withtv, main= &quot;A) With TV QQ Plot&quot;)
+qqline(withtv, col = &quot;blue&quot;)
+
+qqnorm(withouttv, main=&quot;B) Without TV QQ Plot&quot;)
+qqline(withouttv, col = &quot;red&quot;)</code></pre></details><figure><img src="figures/hypothesis-testing/figure-1.png" alt="Original statistical visualization 1"><figcaption>Original notebook visualization 1</figcaption></figure><details><summary>Show original R code</summary><pre><code>library(easystats)
+library(psych)
+
+# Create data table
+experiment_data &lt;- tibble(
+  `Experiment #` = 1:10,
+  `With TV` = withtv,
+  `Without TV` = withouttv
+)
+
+#Not printing in markdown, doing this for my own interpretation
+#describe(experiment_data$`With TV`)
+#describe(experiment_data$`Without TV`)
+#var(experiment_data$`With TV`)
+#var(experiment_data$`Without TV`)
+
+stats_tbl &lt;- tibble(
+  Group = c(&quot;With TV&quot;, &quot;Without TV&quot;),
+  Mean = c(mean(withtv), mean(withouttv)),
+  S = c(sd(withtv), sd(withouttv)),
+  S2 = c(var(withtv), var(withouttv))
+)
+
+print(stats_tbl)</code></pre></details><pre>## # A tibble: 2 × 4
+##   Group       Mean     S    S2
+##   &lt;chr&gt;      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+## 1 With TV      8.6  3.31  10.9
+## 2 Without TV   7.6  3.17  10.0</pre><h3>Checking assumptions</h3><p>Before running the test, I examined the distributions and tested equality of variances. The original analysis uses the pooled-variance t-test; a nonsignificant variance test does not establish that the variances are equal.</p>
+<details><summary>Show original R code</summary><pre><code>var.test(withtv,withouttv) #equal variance testing</code></pre></details><pre>## 
+##  F test to compare two variances
+## 
+## data:  withtv and withouttv
+## F = 1.0885, num df = 9, denom df = 9, p-value = 0.9016
+## alternative hypothesis: true ratio of variances is not equal to 1
+## 95 percent confidence interval:
+##  0.2703669 4.3822768
+## sample estimates:
+## ratio of variances 
+##           1.088496</pre><details><summary>Show original R code</summary><pre><code>t_result &lt;- t.test(withtv, withouttv, alternative = &quot;greater&quot;, var.equal = TRUE)
+
+report(t_result) #can use report from easy stats to print summary of t-test</code></pre></details><pre>## Effect sizes were labelled following Cohen&#x27;s (1988) recommendations.
+## 
+## The Two Sample t-test testing the difference between withtv and withouttv (mean
+## of x = 8.60, mean of y = 7.60) suggests that the effect is positive,
+## statistically not significant, and small (difference = 1.00, 95% CI [-1.51,
+## Inf], t(18) = 0.69, p = 0.249; Cohen&#x27;s d = 0.31, 95% CI [-0.44, Inf])</pre><details><summary>Show original R code</summary><pre><code>print(t_result) #get results from t.test in base R</code></pre></details><pre>## 
+##  Two Sample t-test
+## 
+## data:  withtv and withouttv
+## t = 0.69043, df = 18, p-value = 0.2494
+## alternative hypothesis: true difference in means is greater than 0
+## 95 percent confidence interval:
+##  -1.511567       Inf
+## sample estimates:
+## mean of x mean of y 
+##       8.6       7.6</pre><h3>Comparing the descriptive results</h3><p>The descriptive statistics showed a slightly higher average consumption in the With TV group (8.6 versus 7.6). I added the group means to a box plot, but wanted another visual to help explain the test result.</p>
+<details><summary>Show original R code</summary><pre><code># Compute statistics (mean of each group)
+mean_withtv &lt;- mean(withtv)
+mean_withouttv &lt;- mean(withouttv)
+
+# Reshape the data to a long format for ggplot
+long_data &lt;- experiment_data %&gt;%
+  pivot_longer(cols = c(&quot;With TV&quot;, &quot;Without TV&quot;), 
+               names_to = &quot;group&quot;, 
+               values_to = &quot;consumption&quot;)
+
+# Create the boxplot using the reshaped data and add the mean labels
+ggplot(long_data, aes(x = group, y = consumption, fill = group)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.6) +
+  geom_jitter(width = 0.1, size = 2, alpha = 0.8) +
+  # Add mean labels directly calculated, position to the right of the mean line
+  geom_text(aes(x = &quot;With TV&quot;, y = mean_withtv, label = round(mean_withtv, 2)), 
+            vjust = -0.5, hjust = 1, size = 5, color = &quot;black&quot;) + 
+  geom_text(aes(x = &quot;Without TV&quot;, y = mean_withouttv, label = round(mean_withouttv, 2)), 
+            vjust = -0.5, hjust = 1, size = 5, color = &quot;black&quot;) +
+  labs(title = &quot;Candy Corn Consumption by Group&quot;,
+       x = &quot;Group&quot;,
+       y = &quot;Candy Corn Consumption&quot;) +
+  theme_minimal() +
+  theme(legend.position = &quot;none&quot;)</code></pre></details><figure><img src="figures/hypothesis-testing/figure-2.png" alt="Original statistical visualization 2"><figcaption>Original notebook visualization 2</figcaption></figure><h3>Visualizing the test decision</h3><p>I created a t-distribution plot to show the observed t statistic in relation to the critical value. The observed t was about 0.69, below the critical value of about 1.73; the one-sided p-value was 0.2494.</p>
+<details><summary>Show original R code</summary><pre><code># Extract results for visual
+t_obs &lt;- t_result$statistic
+df &lt;- t_result$parameter
+p_val &lt;- t_result$p.value
+t_crit &lt;- qt(1 - 0.05, df)
+
+# Define shading area from critical value to max x
+x &lt;- seq(-4, 4, length.out = 1000)
+x_shade &lt;- seq(t_crit, 4, length.out = 500)
+y_shade &lt;- dt(x_shade, df)
+
+# Plot the t-distribution
+plot(x, dt(x, df), type = &quot;l&quot;, lwd = 2, col = &quot;steelblue&quot;,
+     main = &quot;T-Distribution Plot&quot;,
+     ylab = &quot;Density&quot;, xlab = &quot;T-statistic&quot;)
+
+# Add subtitle just below the main title
+mtext(expression(paste(&quot;t = 0.69,  df = 18,  &quot;, alpha, &quot; = 0.05&quot;)), side = 3, line = 0.5, cex = 0.9)
+
+# Observed t-value
+abline(v = t_obs, col = &quot;darkgreen&quot;, lwd = 2, lty = 2)
+text(t_obs + 0.2, 0.05, paste(&quot;t =&quot;, round(t_obs, 2)), col = &quot;darkgreen&quot;)
+
+# Critical t-value
+abline(v = t_crit, col = &quot;red&quot;, lwd = 2, lty = 3)
+text(t_crit + 0.4, 0.14, paste(&quot;Critical t =&quot;, round(t_crit, 2)), col = &quot;red&quot;)  # Adjusted here
+
+# Shade area from critical t to max
+polygon(c(t_crit, x_shade, 4), c(0, y_shade, 0), col = rgb(1, 0, 0, 0.3), border = NA)
+
+# Add p-value label above shaded region
+text(t_crit + 0.5, max(y_shade) + 0.02, paste(&quot;p-value =&quot;, round(p_val, 4)), col = &quot;black&quot;)
+
+# Smaller legend
+legend(&quot;topright&quot;, legend = c(&quot;T-distribution&quot;, &quot;Observed t&quot;, &quot;Critical t&quot;, &quot;p-value area&quot;),
+       col = c(&quot;steelblue&quot;, &quot;darkgreen&quot;, &quot;red&quot;, rgb(1, 0, 0, 0.3)),
+       lty = c(1, 2, 3, NA), lwd = 2, pch = c(NA, NA, NA, 15),
+       pt.cex = 1.5, cex = 0.8, bty = &quot;n&quot;)</code></pre></details><figure><img src="figures/hypothesis-testing/figure-3.png" alt="Original statistical visualization 3"><figcaption>Original notebook visualization 3</figcaption></figure><h2>What I took away</h2><p>At the 0.05 significance level, I failed to reject the null hypothesis. The observed difference is not statistically significant in this small instructional sample. That does not establish that TV has no effect, and a causal conclusion would depend on the study design.</p></main></body></html>

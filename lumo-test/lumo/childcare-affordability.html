@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Sierra Horton" />
+  <meta name="dcterms.date" content="2026-08-17" />
+  <title>The Cost of Childcare in America</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="childcare-article.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">The Cost of Childcare in America</h1>
+<p class="subtitle">Rethinking affordability through household income
+and women’s earnings</p>
+<p class="author">Sierra Horton</p>
+<p class="date">2026-08-17</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#the-challenge" id="toc-the-challenge">The
+challenge</a></li>
+<li><a href="#key-findings" id="toc-key-findings">Key findings</a></li>
+<li><a href="#data-and-analytical-approach"
+id="toc-data-and-analytical-approach">Data and analytical
+approach</a></li>
+<li><a href="#affordability-over-time"
+id="toc-affordability-over-time">Affordability over time</a></li>
+<li><a href="#the-benchmark-changes-the-story"
+id="toc-the-benchmark-changes-the-story">The benchmark changes the
+story</a></li>
+<li><a href="#geography-matters" id="toc-geography-matters">Geography
+matters</a></li>
+<li><a href="#workforce-context" id="toc-workforce-context">Workforce
+context</a></li>
+<li><a href="#insights-and-recommendations"
+id="toc-insights-and-recommendations">Insights and
+recommendations</a></li>
+<li><a href="#limitations-and-responsible-interpretation"
+id="toc-limitations-and-responsible-interpretation">Limitations and
+responsible interpretation</a></li>
+<li><a href="#data-source" id="toc-data-source">Data source</a></li>
+<li><a href="#final-deliverables" id="toc-final-deliverables">Final
+deliverables</a>
+<ul>
+<li><a href="#final-infographic" id="toc-final-infographic">Final
+infographic</a></li>
+<li><a href="#interactive-application"
+id="toc-interactive-application">Interactive application</a></li>
+<li><a href="#source-code-and-documentation"
+id="toc-source-code-and-documentation">Source code and
+documentation</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><a href="../../index.html#portfolio">← Back to portfolio</a></p>
+<h2 id="the-challenge">The challenge</h2>
+<p>Childcare affordability looks different depending on whose income is
+used to measure it. I explored the National Database of Childcare Prices
+to understand how center-based care varies by age, geography and income
+benchmark. My goal was to translate a complex public dataset into
+information that families and policy audiences could explore and
+understand.</p>
+<p>The project combines exploratory analysis, population-weighted
+summaries, geographic visualization and an interactive Streamlit
+application. The data cover 2008–2018; these are historical estimates,
+not current childcare quotes.</p>
+<h2 id="key-findings">Key findings</h2>
+<div class="finding-grid">
+<div class="finding">
+<p><strong>19.4%</strong></p>
+<p>2018 infant-care cost relative to median household income</p>
+</div>
+<div class="finding">
+<p><strong>42.1%</strong></p>
+<p>2018 infant-care cost relative to female median earnings</p>
+</div>
+<div class="finding">
+<p><strong>2.77×</strong></p>
+<p>Household-income burden relative to the 7% affordability
+benchmark</p>
+</div>
+</div>
+<figure>
+<img src="childcare-figures/threshold.png"
+alt="National 2018 infant-care burden relative to the affordability benchmark." />
+<figcaption aria-hidden="true">National 2018 infant-care burden relative
+to the affordability benchmark.</figcaption>
+</figure>
+<h2 id="data-and-analytical-approach">Data and analytical approach</h2>
+<p>The source notebook analyzes 34,567 county-year records from the U.S.
+Department of Labor Women’s Bureau’s National Database of Childcare
+Prices. Approximately 31.7% of the birth–5 month center-care price
+values are missing. I retain missing prices rather than treating them as
+zero.</p>
+<p>Weekly prices are annualized by multiplying by 52 and divided by the
+corresponding income benchmark. County-level ratios are aggregated using
+total population weights. The infant series uses the birth–5 month price
+variable (<code>MCBto5</code>) as a proxy, rather than an average across
+all infant age bands. Toddler and preschool estimates use the source’s
+aggregated columns; school-age estimates use <code>MCSA</code>. The
+income variables are <code>MHI_2018</code> and <code>FME_2018</code>, as
+defined in the original dataset. These are aggregate comparisons, not
+estimates of individual families’ actual spending.</p>
+<p>The following code is excerpted from my analysis notebook. Code is
+displayed for transparency; this article does not execute the full
+notebook during rendering.</p>
+<details>
+<summary>
+Show Python code
+</summary>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>AGE_COLS <span class="op">=</span> {<span class="st">&#39;infant&#39;</span>: <span class="st">&#39;MCBto5&#39;</span>, <span class="st">&#39;toddler&#39;</span>: <span class="st">&#39;MCToddler&#39;</span>, <span class="st">&#39;preschool&#39;</span>: <span class="st">&#39;MCPreschool&#39;</span>, <span class="st">&#39;schoolage&#39;</span>: <span class="st">&#39;MCSA&#39;</span>}</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> add_burden_cols(frame):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> frame.copy()</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> key, col <span class="kw">in</span> AGE_COLS.items():</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        out[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_mhi&#39;</span>] <span class="op">=</span> (out[col] <span class="op">*</span> <span class="dv">52</span>) <span class="op">/</span> out[<span class="st">&#39;MHI_2018&#39;</span>]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        out[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_fme&#39;</span>] <span class="op">=</span> (out[col] <span class="op">*</span> <span class="dv">52</span>) <span class="op">/</span> out[<span class="st">&#39;FME_2018&#39;</span>]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> add_burden_cols(df)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>d18 <span class="op">=</span> df[df.StudyYear <span class="op">==</span> <span class="dv">2018</span>].copy()</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> wavg(values, weights):</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> np.asarray(values, dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> np.asarray(weights, dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> <span class="op">~</span>np.isnan(v) <span class="op">&amp;</span> <span class="op">~</span>np.isnan(w)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.average(v[mask], weights<span class="op">=</span>w[mask])) <span class="cf">if</span> mask.<span class="bu">sum</span>() <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>d18[[<span class="st">&#39;infant_mhi&#39;</span>, <span class="st">&#39;infant_fme&#39;</span>]].describe().<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div>
+</details>
+<h2 id="affordability-over-time">Affordability over time</h2>
+<p>Between 2008 and 2018, the population-weighted infant-care burden
+relative to female median earnings rose from about 35% to 42%. The
+household-income measure also increased, from roughly 16% to 19%. The
+historical series is not monotonic and geographic data availability may
+differ by year.</p>
+<figure>
+<img src="childcare-figures/trend.png"
+alt="Historical infant-care burden measured against two income benchmarks." />
+<figcaption aria-hidden="true">Historical infant-care burden measured
+against two income benchmarks.</figcaption>
+</figure>
+<h2 id="the-benchmark-changes-the-story">The benchmark changes the
+story</h2>
+<p>In 2018, infant care represented the largest estimated share of
+income among the four age categories. Across each category, the
+female-earnings measure was more than twice the household-income
+measure. The two denominators offer different perspectives on the same
+price, not two separate measures of actual household spending.</p>
+<figure>
+<img src="childcare-figures/benchmarks.png"
+alt="2018 childcare burden by age and income benchmark." />
+<figcaption aria-hidden="true">2018 childcare burden by age and income
+benchmark.</figcaption>
+</figure>
+<details>
+<summary>
+Show Python code
+</summary>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>os.makedirs(<span class="st">&#39;figures&#39;</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>INK, GRAY, GRID, ACCENT, GOOD <span class="op">=</span> <span class="st">&#39;#1A1A1A&#39;</span>, <span class="st">&#39;#6B7280&#39;</span>, <span class="st">&#39;#E5E7EB&#39;</span>, <span class="st">&#39;#004c6d&#39;</span>, <span class="st">&#39;#43799b&#39;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>WHITE <span class="op">=</span> <span class="st">&#39;#FFFFFF&#39;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({<span class="st">&#39;font.family&#39;</span>: <span class="st">&#39;sans-serif&#39;</span>, <span class="st">&#39;axes.edgecolor&#39;</span>: GRID, <span class="st">&#39;text.color&#39;</span>: INK,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                      <span class="st">&#39;figure.facecolor&#39;</span>: WHITE, <span class="st">&#39;axes.facecolor&#39;</span>: WHITE, <span class="st">&#39;savefig.facecolor&#39;</span>: WHITE})</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>national <span class="op">=</span> {<span class="st">&#39;year&#39;</span>: <span class="dv">2018</span>}</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> key <span class="kw">in</span> AGE_COLS:</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    national[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_mhi&#39;</span>] <span class="op">=</span> wavg(d18[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_mhi&#39;</span>], d18[<span class="st">&#39;TotalPop&#39;</span>])</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    national[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_fme&#39;</span>] <span class="op">=</span> wavg(d18[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_fme&#39;</span>], d18[<span class="st">&#39;TotalPop&#39;</span>])</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>mask <span class="op">=</span> d18[<span class="st">&#39;infant_mhi&#39;</span>].notna()</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>pop_total <span class="op">=</span> d18.loc[mask, <span class="st">&#39;TotalPop&#39;</span>].<span class="bu">sum</span>()</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>national[<span class="st">&#39;pct_counties_exceed_mhi&#39;</span>] <span class="op">=</span> <span class="bu">round</span>((d18.loc[mask, <span class="st">&#39;infant_mhi&#39;</span>] <span class="op">&gt;</span> <span class="fl">0.07</span>).mean(), <span class="dv">4</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>national[<span class="st">&#39;pct_pop_exceed_fme&#39;</span>] <span class="op">=</span> <span class="bu">round</span>(d18.loc[mask <span class="op">&amp;</span> (d18[<span class="st">&#39;infant_fme&#39;</span>] <span class="op">&gt;</span> <span class="fl">0.07</span>), <span class="st">&#39;TotalPop&#39;</span>].<span class="bu">sum</span>() <span class="op">/</span> pop_total, <span class="dv">4</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>national</span></code></pre></div>
+</details>
+<h2 id="geography-matters">Geography matters</h2>
+<p>Among the 41 states with available infant-care prices in 2018, the
+estimated burden relative to female median earnings ranged from 17.4% in
+Mississippi to 57.2% in California. Nine states and the District of
+Columbia had no reported infant-band price in this extract. The map
+distinguishes unavailable observations from lower measured burdens.</p>
+<figure>
+<img src="childcare-figures/state-map.png"
+alt="Population-weighted infant-care burden by state, with missing data identified separately." />
+<figcaption aria-hidden="true">Population-weighted infant-care burden by
+state, with missing data identified separately.</figcaption>
+</figure>
+<details>
+<summary>
+Show Python code
+</summary>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> state_row(g):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    row <span class="op">=</span> {}</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> key <span class="kw">in</span> AGE_COLS:</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        row[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_mhi&#39;</span>] <span class="op">=</span> wavg(g[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_mhi&#39;</span>], g[<span class="st">&#39;TotalPop&#39;</span>])</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        row[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_fme&#39;</span>] <span class="op">=</span> wavg(g[<span class="ss">f&#39;</span><span class="sc">{</span>key<span class="sc">}</span><span class="ss">_fme&#39;</span>], g[<span class="st">&#39;TotalPop&#39;</span>])</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    row[<span class="st">&#39;infant_cost&#39;</span>] <span class="op">=</span> wavg(g[<span class="st">&#39;MCBto5&#39;</span>], g[<span class="st">&#39;TotalPop&#39;</span>])</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    row[<span class="st">&#39;pop&#39;</span>] <span class="op">=</span> g[<span class="st">&#39;TotalPop&#39;</span>].<span class="bu">sum</span>()</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.Series(row)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>state_summary <span class="op">=</span> (</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    d18.groupby([<span class="st">&#39;State_Abbreviation&#39;</span>, <span class="st">&#39;State_Name&#39;</span>])</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>       .<span class="bu">apply</span>(state_row)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>       .dropna(subset<span class="op">=</span>[<span class="st">&#39;infant_fme&#39;</span>])</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>       .reset_index()</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>       .<span class="bu">round</span>(<span class="dv">4</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>no_infant_2018 <span class="op">=</span> <span class="bu">sorted</span>(<span class="bu">set</span>(d18.loc[d18[<span class="st">&#39;MCBto5&#39;</span>].isna(), <span class="st">&#39;State_Abbreviation&#39;</span>]) <span class="op">-</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>                         <span class="bu">set</span>(d18.loc[d18[<span class="st">&#39;MCBto5&#39;</span>].notna(), <span class="st">&#39;State_Abbreviation&#39;</span>]))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&#39;</span><span class="sc">{</span><span class="bu">len</span>(state_summary)<span class="sc">}</span><span class="ss"> states with reported infant-band pricing in 2018&#39;</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;States with no infant-band pricing reported at all:&#39;</span>, no_infant_2018)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>state_summary.sort_values(<span class="st">&#39;infant_fme&#39;</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">8</span>)</span></code></pre></div>
+</details>
+<h2 id="workforce-context">Workforce context</h2>
+<p>Mothers of children under six had lower population-weighted
+labor-force participation rates than mothers of children ages 6–17
+throughout the study period. The original analysis estimates a gap of
+approximately 6.2 percentage points in 2018. This descriptive comparison
+provides context; it does not establish that childcare costs caused the
+participation gap.</p>
+<figure>
+<img src="childcare-figures/workforce.png"
+alt="Historical labor-force participation by age of children." />
+<figcaption aria-hidden="true">Historical labor-force participation by
+age of children.</figcaption>
+</figure>
+<h2 id="insights-and-recommendations">Insights and recommendations</h2>
+<p>The choice of income benchmark changes how affordability is
+understood. For policy audiences, reporting both measures and explicitly
+identifying gaps in geographic coverage provides more context than a
+single national average. For families, the calculator makes these
+historical comparisons accessible without requiring them to read the
+underlying research code. The estimates should not be used as current
+quotes.</p>
+<h2 id="limitations-and-responsible-interpretation">Limitations and
+responsible interpretation</h2>
+<p>This analysis uses aggregate economic and childcare price data to
+describe affordability patterns rather than individual family
+experiences. Several limitations should be considered when interpreting
+the findings.</p>
+<p>First, childcare price data are not available for every county or
+state. Missing prices are retained as missing rather than treated as
+zero. In addition, some values in the National Database of Childcare
+Prices are based on imputation procedures documented in the technical
+guide. Population weighting improves the representation of national and
+state populations, but aggregated estimates can still obscure
+substantial variation within states and among individual households.</p>
+<p>Second, median household income and female median earnings provide
+useful but different affordability benchmarks. Neither measure captures
+every family’s disposable income, childcare arrangements, subsidies, or
+other financial circumstances. Female median earnings are used to
+examine the economic context surrounding women’s employment, not to
+suggest that responsibility for childcare belongs primarily to
+women.</p>
+<p>Third, the relationships presented in this analysis are descriptive.
+In particular, differences in maternal labor-force participation by
+child age should not be interpreted as evidence that childcare prices
+cause differences in employment. Other economic, demographic, policy,
+and household factors may contribute to the observed patterns.</p>
+<p>Finally, responsible communication of the findings requires
+transparency about data availability, measurement, and uncertainty. The
+final visualizations identify missing data, clearly label the income
+denominator used for each affordability measure, and avoid representing
+unavailable observations as observed values.</p>
+<p>The 7% reference is the benchmark used in the original analysis.
+Comparison with female earnings is an additional descriptive
+perspective, not a claim that this benchmark formally applies to women’s
+earnings. The public-facing article uses saved notebook figures; the
+revised notebook was executed successfully against the supplied source
+workbook and geographic file. All national, historical, state and county
+JSON values matched the supplied application export after normalizing
+missing values.</p>
+<h2 id="data-source">Data source</h2>
+<p>U.S. Department of Labor, Women’s Bureau. <em>National Database of
+Childcare Prices</em> (2024), as cited in the original project notebook.
+Analysis uses the 2008–2018 extract.</p>
+<h2 id="final-deliverables">Final deliverables</h2>
+<p>I translated the research into an infographic for a broad audience
+and an interactive application for exploring the historical estimates by
+location and age group.</p>
+<h3 id="final-infographic">Final infographic</h3>
+<div class="deliverable-preview">
+<figure>
+<img src="../../assets/childcare/infographic.png"
+alt="Original final infographic." />
+<figcaption aria-hidden="true">Original final infographic.</figcaption>
+</figure>
+<p><a href="../../assets/childcare/infographic.pdf"
+class="deliverable-link">View full-size infographic (PDF)</a></p>
+</div>
+<h3 id="interactive-application">Interactive application</h3>
+<figure>
+<img src="../../assets/childcare/streamlit-screenshot.png"
+alt="Childcare affordability calculator." />
+<figcaption aria-hidden="true">Childcare affordability
+calculator.</figcaption>
+</figure>
+<p><a
+href="https://childcare-affordability-calculator-urqpg9qdwztzsdslcd5quz.streamlit.app/"
+class="deliverable-link">Launch the interactive calculator</a></p>
+<h3 id="source-code-and-documentation">Source code and
+documentation</h3>
+<p><a
+href="https://github.com/svhorton27/childcare-affordability-calculator"
+class="deliverable-link">Explore the complete project on GitHub</a></p>
+<p><a href="../../index.html#portfolio">← Back to portfolio</a></p>
+</body>
+</html>

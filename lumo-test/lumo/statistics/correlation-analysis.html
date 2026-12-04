@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correlation &amp; Relationship Analysis</title><link rel="stylesheet" href="statistics.css"></head><body><main><a href="../../../index.html#portfolio">← Back to portfolio</a><header><p class="muted">STATISTICAL ANALYSIS & DATA MINING · R</p><h1>Correlation &amp; Relationship Analysis</h1><p>Comparing Pearson, Spearman and Kendall measures in travel insurance data.</p><small>Sierra Horton · Graduate study · 2025-05-08</small></header><h2>Analytical approach</h2><p>I compared linear and rank-based relationships between net sales and commission, and explored transformations and a correlation matrix. The archived output reports Pearson 0.6513, Spearman 0.3035 and Kendall 0.2601 for the analysis variables.</p><h2>Key considerations</h2><p class="note">These coefficients measure different aspects of association. The original workflow changes negative net sales using absolute values; that changes the meaning of the variable and results must not be treated as signed-net-sales correlations without checking preprocessing. Correlation does not imply causation.</p><h2>Implementation and original results</h2><p class="muted">Selected excerpts from the original rendered R notebook. Code and outputs are preserved as archived; excerpts are not a standalone executable script. The underlying datasets and full R execution have not been independently verified.</p><h3>Exploring relationships</h3><p>I wanted to understand relationships among numerical variables in a travel insurance dataset. I started by inspecting the distributions before choosing a correlation method.</p>
+<details><summary>Show original R code</summary><pre><code>library(&quot;ggpubr&quot;)
+library(tidyverse)
+library(ggplot2)
+library(corrplot)
+library(dplyr)
+library(psych)
+library(cowplot)
+
+# Load the data
+my_data &lt;- read.csv(&#x27;./travel_insurance.csv&#x27;)
+str(my_data)</code></pre></details><details><summary>Show original R code</summary><pre><code># Remove categorical variables
+my_data &lt;- my_data %&gt;%
+  select(-Agency, -Agency.Type, -Distribution.Channel, -Product.Name, -Claim, -Destination, -Gender)
+
+# Display 5 first obs. of new dataset
+head(my_data, 5)</code></pre></details><h3>Comparing transformations</h3><p>I calculated Pearson correlation for Net Sales and Commission Value before and after a square-root transformation. The coefficient changed from about 0.65 to 0.50. Because Net Sales included negative values, taking the square root of absolute values changes what the variable represents; it is not simply a correction for skew.</p>
+<details><summary>Show original R code</summary><pre><code>library(ggplot2)
+library(gridExtra)
+library(corrplot)
+
+# Pearson Correlation Coefficient (Net Sales &amp; Commission)
+original_result &lt;- cor(my_data$Net.Sales, my_data$Commission_Value, method = &quot;pearson&quot;)
+cat(&quot;Pearson correlation coefficient (original) is:&quot;, original_result, &quot;\n&quot;)</code></pre></details><pre>## Pearson correlation coefficient (original) is: 0.6513147</pre><details><summary>Show original R code</summary><pre><code># Scatter plot for original data
+original_plot &lt;- ggplot(my_data, aes(x = Net.Sales, y = Commission_Value)) +
+  geom_point(color = &quot;blue&quot;, size = 2) +
+  geom_smooth(method = &quot;lm&quot;, color = &quot;red&quot;, se = FALSE) +
+  labs(
+    title = paste(&quot;Scatter Plot (Pearson r =&quot;, round(original_result, 2), &quot;)&quot;),
+    x = &quot;Net Sales&quot;, y = &quot;Commission&quot;
+  ) +
+  theme_minimal()
+
+# Handle negative values by taking sqrt of absolute values
+my_data$sqrt_Net_Sales &lt;- sqrt(abs(my_data$Net.Sales))
+my_data$sqrt_Commission &lt;- sqrt(abs(my_data$Commission_Value))
+
+# Remove NAs
+df1 &lt;- my_data %&gt;% filter(!is.na(sqrt_Net_Sales), !is.na(sqrt_Commission))
+
+# Descriptive stats for transformed data
+describe(my_data$sqrt_Net_Sales)</code></pre></details><h3>Considering rank-based alternatives</h3><p>I then used Spearman and Kendall correlations on the original variables. Their coefficients, approximately 0.30 and 0.26, indicated a positive association without requiring a linear relationship.</p>
+<details><summary>Show original R code</summary><pre><code>library(ggplot2)
+library(gridExtra)
+
+# Spearman and Kendall Correlations
+spearman_result &lt;- cor(my_data$Net.Sales, my_data$Commission_Value, method = &quot;spearman&quot;)
+cat(&quot;Spearman correlation coefficient is:&quot;, spearman_result, &quot;\n&quot;)</code></pre></details><pre>## Spearman correlation coefficient is: 0.3035437</pre><details><summary>Show original R code</summary><pre><code>kendall_result &lt;- cor(my_data$Net.Sales, my_data$Commission_Value, method = &quot;kendall&quot;)
+cat(&quot;Kendall correlation coefficient is:&quot;, kendall_result, &quot;\n&quot;)</code></pre></details><pre>## Kendall correlation coefficient is: 0.2601031</pre><details><summary>Show original R code</summary><pre><code># Scatter plot for Spearman correlation
+spearman_plot &lt;- ggplot(my_data, aes(x = Net.Sales, y = Commission_Value)) +
+  geom_point(color = &quot;blue&quot;, size = 2) +
+  geom_smooth(method = &quot;lm&quot;, color = &quot;red&quot;, se = FALSE) +
+  labs(
+    title = paste(&quot;Scatter Plot (Spearman r =&quot;, round(spearman_result, 2), &quot;)&quot;),
+    x = &quot;Net Sales&quot;, y = &quot;Commission&quot;
+  ) +
+  theme_minimal()
+
+# Scatter plot for Kendall correlation
+kendall_plot &lt;- ggplot(my_data, aes(x = Net.Sales, y = Commission_Value)) +
+  geom_point(color = &quot;blue&quot;, size = 2) +
+  geom_smooth(method = &quot;lm&quot;, color = &quot;red&quot;, se = FALSE) +
+  labs(
+    title = paste(&quot;Scatter Plot (Kendall r =&quot;, round(kendall_result, 2), &quot;)&quot;),
+    x = &quot;Net Sales&quot;, y = &quot;Commission&quot;
+  ) +
+  theme_minimal()
+
+# Arrange and display the plots side by side
+grid.arrange(spearman_plot, kendall_plot, ncol = 2)</code></pre></details><figure><img src="figures/correlation-analysis/figure-1.png" alt="Original statistical visualization 1"><figcaption>Original notebook visualization 1</figcaption></figure><h3>Viewing relationships together</h3><p>I chose the original numerical variables for the Spearman correlation matrix rather than the square-root transformed versions. Net Sales and Duration had a coefficient of approximately 0.28, while Net Sales and Commission Value had a coefficient of approximately 0.30.</p>
+<details><summary>Show original R code</summary><pre><code>library(corrplot)
+
+# Select non-transformed numeric variables
+non_transformed &lt;- my_data[, c(&quot;Duration&quot;, &quot;Net.Sales&quot;, &quot;Commission_Value&quot;, &quot;Age&quot;)]
+
+# Compute correlation matrix using Pearson method
+cor_matrix &lt;- cor(non_transformed, method = &quot;spearman&quot;)
+
+# Plot the correlation matrix
+corrplot(cor_matrix, method = &quot;number&quot;, type = &quot;upper&quot;)</code></pre></details><figure><img src="figures/correlation-analysis/figure-2.png" alt="Original statistical visualization 2"><figcaption>Original notebook visualization 2</figcaption></figure><h2>What I took away</h2><p>My original analysis explored how transformations and the choice of correlation coefficient affect interpretation. Pearson measures linear association, while rank-based measures describe different aspects of ordered association. The results should not be treated as interchangeable or as evidence of causation.</p></main></body></html>
