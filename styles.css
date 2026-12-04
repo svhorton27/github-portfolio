@@ -109,3 +109,14 @@ html{scroll-padding-top:120px}
   .contact-intro p{overflow-wrap:anywhere}
   .scenario-control{flex-wrap:wrap}
 }
+
+/* Editorial consulting service list */
+.consulting-section .consulting-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;max-width:1080px;margin:0 auto}
+.consulting-section .service{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;column-gap:clamp(28px,5vw,76px);padding:36px 0;border:0;border-bottom:1px solid var(--line);background:transparent;box-shadow:none}
+.consulting-section .service:last-child{border-bottom:0}
+.consulting-section .service-copy{min-width:0}
+.consulting-section .service-copy h3{color:#61243f;margin:0 0 14px;font-size:clamp(24px,2.5vw,32px)}
+.consulting-section .service-copy p{font-size:17px;line-height:1.7;max-width:570px}
+.consulting-section .service-copy .service-tools{font-size:14px;margin-bottom:0}
+.consulting-section .service-visual{min-width:0;width:100%}
+@media(max-width:700px){.consulting-section .service{grid-template-columns:minmax(0,1fr);gap:20px;padding:28px 0}.consulting-section .service-visual{max-width:440px;justify-self:center}.consulting-section .service-copy p{font-size:16px}.consulting-section .service-copy h3{font-size:26px}}
