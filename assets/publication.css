@@ -61,3 +61,41 @@ body:not(.publication-page) .code-fold summary{color:#426b8a;border-radius:2px}
 body:not(.publication-page) :is(figcaption,.metrics span,.metric-grid span,.toolbar){color:#475569}
 body:not(.publication-page) .deliverable-link,body:not(.publication-page) header .toolbar button:first-child{background:#426b8a;border-color:#426b8a;color:white}
 @media(max-width:850px){body:not(.publication-page) .notebook-layout{display:block;padding:16px}}
+
+/* Shared notebook reading format (Quarto and exported Python notebooks).
+   Data essays retain their own publication layout and visualization palette. */
+body:not(.publication-page){
+  --notebook-body:850px;--notebook-sidebar:220px;--notebook-gap:36px;
+  --notebook-ink:#374151;--notebook-heading:#24364b;--notebook-accent:#426b91;
+  --notebook-line:#e2e8f0;--notebook-surface:#f5f6f8;
+  color:var(--notebook-ink);background:#fff;
+}
+body:not(.publication-page) :is(h1,h2,h3,h4,h5,h6),
+body.quarto-light:not(.publication-page) :is(h1.title,main h2,main h3){
+  color:var(--notebook-heading);font-family:Inter,system-ui,sans-serif;
+}
+body:not(.publication-page) :is(h1,h1.title){font-size:clamp(32px,4vw,44px);line-height:1.2;letter-spacing:-.035em}
+body:not(.publication-page) :is(main h2){font-size:28px;line-height:1.3;margin:2.25rem 0 .85rem}
+body:not(.publication-page) :is(main h3){font-size:21px;line-height:1.35;margin:1.75rem 0 .65rem}
+body:not(.publication-page) main :is(p,ul,ol){margin-bottom:1rem}
+body:not(.publication-page) :is(.hero-inner,.quarto-title-block){padding-bottom:16px}
+body:not(.publication-page) .notebook-layout{grid-template-columns:var(--notebook-sidebar) minmax(0,var(--notebook-body));gap:var(--notebook-gap);max-width:1190px;justify-content:center}
+body:not(.publication-page) .notebook-layout main{max-width:var(--notebook-body);margin:0;padding:0;min-width:0}
+body:not(.publication-page) .notebook-layout #notebook-toc{border-color:var(--notebook-line);padding-right:16px}
+body:not(.publication-page) :is(#notebook-toc summary,#toc-title){font:600 13px/1.5 Inter,system-ui,sans-serif;color:var(--notebook-heading)}
+body:not(.publication-page) :is(#notebook-toc a,#TOC a){font:400 13px/1.5 Inter,system-ui,sans-serif;color:var(--notebook-ink)}
+body:not(.publication-page) :is(#notebook-toc a,#TOC a):hover{color:var(--notebook-accent)}
+body:not(.publication-page) :is(.code-fold summary,details.code-fold>summary){font:500 13px/1.5 Inter,system-ui,sans-serif;background:var(--notebook-surface);color:var(--notebook-accent);border:1px solid var(--notebook-line);border-radius:4px;padding:8px 12px}
+body:not(.publication-page) :is(pre.sourceCode,pre.code,.cell-label){background:var(--notebook-surface);border-color:var(--notebook-line)}
+body:not(.publication-page) pre{font-size:13px;line-height:1.6}
+body:not(.publication-page) :is(figcaption,.figure-caption){font:400 13px/1.5 Inter,system-ui,sans-serif;color:#64748b}
+body:not(.publication-page) :is(.quarto-title-meta,.subtitle,.hero-inner>p){color:#64748b}
+body:not(.publication-page) .executive{border-top:1px solid var(--notebook-line);padding:16px 0 8px}
+body:not(.publication-page) .executive h2{margin:12px 0}
+body:not(.publication-page) .toolbar button{background:#fff;color:var(--notebook-accent);border:1px solid var(--notebook-line);border-radius:4px;font-weight:500}
+body:not(.publication-page) header .toolbar button:first-child{background:#fff;color:var(--notebook-accent);border-color:var(--notebook-line)}
+body:not(.publication-page) .toolbar button:hover{background:var(--notebook-surface)}
+@media(max-width:850px){
+ body:not(.publication-page) .notebook-layout{display:block;padding:16px}
+ body:not(.publication-page) .notebook-layout #notebook-toc{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--notebook-line);padding:0 0 16px;margin-bottom:24px}
+}
