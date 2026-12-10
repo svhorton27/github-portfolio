@@ -158,3 +158,14 @@ body.quarto-light:not(.publication-page) figcaption{font:400 .85rem/1.5 system-u
  body:has(>.notebook-layout) .notebook-layout #notebook-toc{grid-column:4;grid-row:1 / span 2;margin-top:24px}
 }
 @media(max-width:600px){body.quarto-light:not(.publication-page){padding-top:70px}body.quarto-light:not(.publication-page) .return-link{font-size:13px}}
+
+/* Lottery-style title metadata across notebook formats. */
+body:has(>.notebook-layout)>header .hero-inner .subtitle, .editorial-notebook .publication-title .subtitle{font:400 1.05rem/1.75 system-ui,sans-serif;color:#555;margin:0 0 24px}
+.notebook-title-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:28px 0 0;font:400 .9rem/1.5 system-ui,sans-serif;color:#555}
+.notebook-title-meta .meta-label{font-size:.75rem;text-transform:uppercase;color:#777;margin:0 0 4px}
+.notebook-title-meta .meta-value{font-size:.9rem;color:#555;margin:0}
+body:has(>.notebook-layout)>header .hero-inner .notebook-source{margin:12px 0 0;font-size:.9rem}
+body:has(>.notebook-layout)>header .hero-inner{padding-bottom:16px}
+body:has(>.notebook-layout) #notebook-toc summary{list-style:none;cursor:default}
+body:has(>.notebook-layout) #notebook-toc summary::-webkit-details-marker{display:none}
+@media(min-width:851px){body:has(>.notebook-layout)>header .hero-inner{padding:24px 0 16px}}
