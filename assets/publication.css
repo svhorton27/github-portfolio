@@ -1,0 +1,13 @@
+/* Shared consulting publication identity. Layout-specific styles remain local. */
+:root{--portfolio-ink:#28232d;--portfolio-navy:#17365d;--portfolio-teal:#287e80;--portfolio-surface:#edf4f6;--portfolio-line:#d9e5e9}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--portfolio-ink);font-size:16px;line-height:1.65;background:#fff}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:var(--portfolio-navy);font-weight:400;line-height:1.25}
+h1{font-size:clamp(32px,5vw,48px)}
+a{color:#245d70;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--portfolio-teal);outline-offset:3px}
+.eyebrow,.cell-label{color:#356b9b}
+.metric-grid strong,.metrics strong{font-family:Georgia,serif;color:var(--portfolio-navy)}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+pre{overflow:auto}
+figcaption{font-size:13px;color:#536975;line-height:1.5}
+body>nav:first-child{max-width:1040px;margin:auto;padding:20px 24px;font-size:14px}
