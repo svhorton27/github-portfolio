@@ -1,0 +1,37 @@
+{
+  "cutoff": "2016-03-22T08:26:11.000Z",
+  "train": 80668,
+  "test": 20168,
+  "catalog": 7867,
+  "users": 28,
+  "tagApplications": 2443,
+  "k": 10,
+  "metrics": [
+    {
+      "model": "Popularity",
+      "precision": 0.08571428571428573,
+      "recall": 0.044922743818420506,
+      "ndcg": 0.09699135553329584,
+      "hit": 0.32142857142857145,
+      "coverage": 0.009025041311808821
+    },
+    {
+      "model": "Genre only",
+      "precision": 0.028571428571428574,
+      "recall": 0.016490771817126496,
+      "ndcg": 0.038245494984255876,
+      "hit": 0.17857142857142858,
+      "coverage": 0.02847336977246727
+    },
+    {
+      "model": "Genre + tags",
+      "precision": 0.014285714285714287,
+      "recall": 0.006770015698587127,
+      "ndcg": 0.02100046512541475,
+      "hit": 0.07142857142857142,
+      "coverage": 0.030761408414897672
+    }
+  ],
+  "source": "MovieLens Latest Small (2018 snapshot, 9742 movies / 100836 ratings / 3683 tags); retrieved for evaluation from SimpliSolve/RecSysData; raw data not republished.",
+  "method": "Global 80th-percentile timestamp cutoff; candidates rated before cutoff; tags strictly before cutoff; latest prior positive rating as query; exclude previously rated titles; relevance = unseen future ratings >=4. Full candidate ranking, deterministic movieId tie breaks."
+}
