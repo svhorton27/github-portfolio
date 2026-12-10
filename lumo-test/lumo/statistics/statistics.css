@@ -1,3 +1,27 @@
-@import url("../../../assets/publication.css?v=1");
+@import url("../../../assets/publication.css?v=2");
 body{margin:0;background:#fff;color:#28232d;font:17px/1.65 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:45px 24px 80px}h1,h2{font-family:Georgia,serif;color:#17365d;font-weight:500;line-height:1.2}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:26px;margin-top:2em}a{color:#17365d}small,.muted{color:#536975}pre{overflow:auto;background:#f5f8fb;padding:16px;border-radius:5px;font-size:13px;line-height:1.5}details{border:1px solid #d9e5e9;padding:12px;margin:14px 0;border-radius:4px}summary{cursor:pointer;color:#17365d}img{display:block;max-width:100%;height:auto;margin:20px auto}figure{margin:24px 0}figcaption{font-size:13px;color:#536975}header{border-bottom:1px solid #d9e5e9;padding-bottom:24px}.note{border-left:3px solid #287e80;padding-left:15px}
 h3{font-family:Georgia,serif;color:#17365d;font-weight:400}main{max-width:960px}body{font-size:16px;line-height:1.65}
+
+/* Align R notebooks with the Python notebook reading layout. */
+body{margin:0}
+body>nav.publication-nav{max-width:1040px;margin:auto;padding:20px 24px}
+.notebook-header{background:#edf4f6;border-bottom:1px solid #d9e5e9;padding:28px 0}
+.hero-inner{max-width:1040px;margin:auto;padding:0 24px}
+.hero-inner h1{font-size:clamp(32px,5vw,48px);margin:8px 0}
+.hero-inner .muted{font-size:11px;letter-spacing:1.3px;color:#356b9b;font-weight:600}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.toolbar button{font:600 13px system-ui,sans-serif;padding:9px 14px;border:1px solid #17365d;background:#17365d;color:white;border-radius:4px;cursor:pointer}
+.toolbar button+button{background:white;color:#17365d}
+.notebook-layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;padding:24px;align-items:start}
+.notebook-layout main{width:100%;min-width:0;max-width:960px;padding:0 12px 60px;box-sizing:border-box}
+#notebook-toc{position:sticky;top:24px;border-right:1px solid #d9e5e9;padding-right:16px;max-height:calc(100vh - 48px);overflow:auto}
+#notebook-toc details{border:0;padding:0;margin:0}
+#notebook-toc summary{font-weight:600;color:#17365d;cursor:pointer}
+#notebook-toc nav{display:grid;gap:10px;padding:12px 0}
+#notebook-toc a{font:13px/1.45 system-ui,sans-serif;text-decoration:none}
+#notebook-toc a.level-3{padding-left:12px;color:#536975}
+#notebook-toc a:hover{text-decoration:underline}
+main h2,main h3{scroll-margin-top:24px}
+main details{background:#f5f8fb;border-color:#d9e5e9;padding:10px 12px}
+main details pre{background:white;border:1px solid #d9e5e9}
+@media(max-width:850px){.notebook-layout{display:block;padding:16px}#notebook-toc{position:static;max-height:none;border-right:0;border-bottom:1px solid #d9e5e9;margin-bottom:22px;padding-bottom:12px}#notebook-toc nav{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.notebook-layout main{padding:0 0 40px}}
