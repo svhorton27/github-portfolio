@@ -49,7 +49,7 @@ const capabilityCards=[
 capabilityCards.push({"label":"Applied Machine Learning","skills":["Python","scikit-learn","Predictive analytics"],"bg":"#edf4f6","ink":"#17365d","topic":"BEYOND AT-RISK","headline":["Who needs","support?"]});
 capabilityCards.push({label:"Recommendation Systems",skills:["Python","NLP","TF-IDF","Cosine similarity"],bg:"#edf4f6",ink:"#17365d",topic:"MOVIE RECOMMENDATIONS",headline:["Find the","next movie."]});
 capabilityCards.push({label:"Time Series Forecasting",skills:["Python","Holt-Winters","Forecast evaluation"],bg:"#edf4f6",ink:"#17365d",topic:"U.S. RETAIL SALES",headline:["Forecasting","changing demand."]});
-const artifactCovers=["assets/childcare/state-map-cover.svg","assets/childcare/streamlit-screenshot.png","lumo-test/lumo/kia-figures/infographic.png","lumo-test/lumo/lottery-figures/infographic.png","assets/ai/recommendation.png","assets/beyond-at-risk/featured-cover.html","assets/movie-recommender/tile-output.html","assets/retail-forecasting/tile-output.html"];
+const artifactCovers=["assets/childcare/state-map-cover.svg","assets/childcare/streamlit-screenshot.png","lumo-test/lumo/kia-figures/infographic.png","lumo-test/lumo/lottery-figures/infographic.png","assets/ai/recommendation.png","assets/beyond-at-risk/featured-cover.svg","assets/movie-recommender/tile-output.html","assets/retail-forecasting/tile-output.html"];
 function capabilityCover(i){
  const src=artifactCovers[i];
  if(!src)return "";
