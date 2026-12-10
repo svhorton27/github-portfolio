@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{const folds=[...document.querySelectorAll('main details')].filter(d=>d.querySelector('pre code'));for(const [id,open] of [['show-code',true],['hide-code',false]]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>folds.forEach(d=>d.open=open));}});
