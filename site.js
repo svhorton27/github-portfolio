@@ -27,7 +27,7 @@ techniquesByProject.push(["Python","Time series","Holt-Winters","Forecast evalua
 for (const [i, category] of [[0,"Data Engineering"],[4,"Data Engineering"],[6,"Data Engineering"],[6,"Interactive Applications"],[7,"Data Engineering"]]) {
   if (!categoriesByProject[i].includes(category)) categoriesByProject[i].push(category);
 }
-const featuredTitles=["Beyond At-Risk: Student Performance & Learner Profiles","Screening to Learning","Childcare Affordability Calculator","Content-Based Movie Recommendation System","The Cost of Childcare in America"];
+const featuredTitles=["Beyond At-Risk","Screening to Learning","Childcare Affordability Calculator","Content-Based Movie Recommendation System","The Cost of Childcare in America"];
 const featuredProjects=featuredTitles.map(title=>projects.find(p=>p[0]===title)).filter(Boolean);
 const cats=["Featured","Business Intelligence & Visualization","Statistical Methods","Interactive Applications","Data Engineering","Applied Data Science","Artificial Intelligence"];let current="Featured",lastFocus;const gallery=document.querySelector('#gallery'),filters=document.querySelector('#filters'),dialog=document.querySelector('#projectDialog');
 const ink='#28232d',rose='#287E80',lav='#E5816D',gold='#DCE875';const palette=[rose,lav,gold,'#80A9A4'];
