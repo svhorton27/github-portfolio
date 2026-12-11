@@ -1,0 +1,1490 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Childcare Affordability — Technical Notebook | Sierra Horton</title><link rel="stylesheet" href="../../assets/editorial-notebook.css?v=1"><style>.editorial-notebook pre{white-space:pre;overflow:auto;background:#f5f7fa;border:1px solid #e2e8f0;padding:16px;font:13px/1.6 monospace}.editorial-notebook details{margin:18px 0}.editorial-notebook summary{cursor:pointer;color:#426b8a;font-size:14px}.editorial-notebook .notebook-title-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}.editorial-notebook .source-note{font-size:14px;color:#536975;border-left:2px solid #426b8a;padding-left:14px}</style></head><body class="editorial-notebook"><header class="portfolio-header"><a class="return-link" href="../../index.html#portfolio"><svg aria-hidden="true" class="brand-logo" viewBox="0 0 72 57"><text fill="#1B3538" font-family="Georgia,serif" font-size="43" font-style="italic" font-weight="bold" letter-spacing="-3" x="5" y="46">sh.</text><g class="brand-dots"><circle cx="27.61" cy="11.91" fill="#287E80" r="1.05" style="--i:0"></circle><circle cx="33.65" cy="7.99" fill="#287E80" r="1.40" style="--i:1"></circle><circle cx="40.60" cy="6.13" fill="#287E80" r="1.73" style="--i:2"></circle><circle cx="47.78" cy="6.50" fill="#287E80" r="1.99" style="--i:3"></circle><circle cx="54.50" cy="9.08" fill="#DCE875" r="2.19" style="--i:4"></circle><circle cx="60.09" cy="13.61" fill="#DCE875" r="2.29" style="--i:5"></circle><circle cx="64.01" cy="19.65" fill="#DCE875" r="2.29" style="--i:6"></circle><circle cx="65.87" cy="26.60" fill="#DCE875" r="2.19" style="--i:7"></circle><circle cx="65.50" cy="33.78" fill="#E5816D" r="1.99" style="--i:8"></circle><circle cx="62.92" cy="40.50" fill="#E5816D" r="1.73" style="--i:9"></circle><circle cx="58.39" cy="46.09" fill="#E5816D" r="1.40" style="--i:10"></circle><circle cx="52.35" cy="50.01" fill="#E5816D" r="1.05" style="--i:11"></circle></g></svg><span>← Back to portfolio</span></a></header><div class="editorial-grid"><main><header class="publication-title"><h1>Childcare Affordability: Technical Notebook</h1><p class="lead">National Database of Childcare Prices · Original Python analysis</p><div class="notebook-title-meta"><div><p class="author-label">Author</p><p class="author-name">Sierra Horton</p></div><div><p class="author-label">Published</p><p class="author-name">August 17, 2026</p></div></div></header><p class="source-note">This static reading copy preserves the source notebook's analytical narrative and code. The repository notebook has no saved cell outputs; no code was executed for this rendering. See the case study for archived figures and validated results. Original interpretations are preserved; the infant measure uses the birth–5 month price proxy, the 7% reference is a comparison benchmark, and estimates are historical aggregate measures.</p><p><a href="childcare-affordability.html">← Back to case study</a> · <a href="https://github.com/svhorton27/childcare-affordability-calculator/blob/main/analysis/childcare_analysis.ipynb">Original Jupyter notebook ↗</a></p><p>Data source: U.S. Department of Labor, Women’s Bureau. National Database of Childcare Prices (2024).</p><h2 id="section-1">1. Introduction</h2><p>This notebook examines childcare affordability in the United States using the National Database of Childcare Prices. The analysis focuses on how childcare prices vary by child age, geography, and income benchmark, with particular attention to center-based infant care. It also examines maternal labor-force participation and changes in infant-care prices over time to provide broader economic context.</p><p>The analysis uses population-weighted estimates where appropriate so that national and state summaries better reflect the populations represented in the underlying county-level data. Childcare burden is evaluated relative to both median household income and female median earnings. These measures distinguish a household-level affordability benchmark from the share of women's earnings represented by childcare costs.</p><p>The notebook proceeds from data quality and descriptive statistics to affordability calculations, exploratory analysis, geographic variation, supporting economic trends, final visualizations, and export of the derived data used in the project deliverables.</p>
+<details class="code-fold"><summary>Show Python code · cell 2</summary><pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mtick
+import seaborn as sns
+import json
+import geopandas as gpd
+import matplotlib as mpl
+from matplotlib.colors import LinearSegmentedColormap
+from shapely.affinity import scale, translate
+from pathlib import Path
+import warnings
+from matplotlib.patches import Patch
+# Warnings remain visible for reproducibility.
+
+plt.rcParams.update({
+    'figure.figsize': (11, 5),
+    'axes.spines.top': False,
+    'axes.spines.right': False,
+    'font.family': 'sans-serif',
+    'axes.titlesize': 13,
+    'axes.labelsize': 11,
+})
+# Milestone 1 palette, carried forward for exploratory work in this notebook
+BLUE, RED, PURPLE, GREEN, ORANGE = '#2563EB', '#DC2626', '#7C3AED', '#16A34A', '#EA580C'
+
+df = pd.read_excel('nationaldatabaseofchildcareprices.xlsx')
+
+# Per technical guide: use 6-month granular bands, not the aggregated Infant/Toddler/Preschool columns
+BANDS_C = ['MCBto5','MC6to11','MC12to17','MC18to23','MC24to29','MC30to35',
+           'MC36to41','MC42to47','MC48to53','MC54toSA','MCSA']
+BANDS_F = ['MFCCBto5','MFCC6to11','MFCC12to17','MFCC18to23','MFCC24to29','MFCC30to35',
+           'MFCC36to41','MFCC42to47','MFCC48to53','MFCC54toSA','MFCCSA']
+LABELS  = ['0-5mo','6-11mo','12-17mo','18-23mo','24-29mo','30-35mo',
+           '36-41mo','42-47mo','48-53mo','54mo-SA','School Age']
+
+print(df.shape)
+print('Years:', sorted(df.StudyYear.unique()))
+print('States:', df.State_Name.nunique(), '| Counties:', df.County_Name.nunique())</code></pre></details>
+<h2 id="section-2">2. Descriptive Statistics</h2>
+<h3 id="section-3">2.1 Missingness</h3><p>Approximately 32% of childcare price-band values are missing because no market-rate survey was conducted in those counties. The socioeconomic variables from the American Community Survey (ACS) are fully available.</p>
+<details class="code-fold"><summary>Show Python code · cell 5</summary><pre><code>key_vars = ['MCBto5','MC12to17','MC24to29','MC36to41','MCSA','MFCCBto5',
+            'MHI_2018','FME_2018','PR_F','FLFPR_20to64_Under6',
+            'FLFPR_20to64_6to17','H_Under6_SingleM','TotalPop']
+
+pd.DataFrame({
+    'non_null': df[key_vars].notna().sum(),
+    'missing' : df[key_vars].isna().sum(),
+    'pct_miss': (df[key_vars].isna().mean()*100).round(1)
+})</code></pre></details>
+<h3 id="section-4">2.2 Imputation Flag Structure</h3><p>According to the technical guide, the <code>iMCBto5</code> flag is a five-digit string in which each digit corresponds to a different imputation type: age group (D1), price-mode conversion (D2), state-to-county model (D3, the least reliable), 50th/75th percentile model (D4), and between-year interpolation (D5).</p>
+<details class="code-fold"><summary>Show Python code · cell 7</summary><pre><code>def decode_flag(val):
+    if pd.isna(val): return 'no price data'
+    s = f'{int(val):05d}'
+    labels = ['D1:age-group','D2:price-mode','D3:state-county','D4:pct-model','D5:between-yrs']
+    parts = [lbl for i, lbl in enumerate(labels) if s[i] == '1']
+    return ', '.join(parts) if parts else 'no imputation'
+
+flag_df = (df['iMCBto5']
+    .value_counts(dropna=False)
+    .reset_index()
+    .rename(columns={'iMCBto5': 'val', 'count': 'N'}))
+flag_df['flag'] = flag_df['val'].apply(lambda x: f'{int(x):05d}' if pd.notna(x) else None)
+flag_df['meaning'] = flag_df['val'].apply(decode_flag)
+flag_df['pct'] = (flag_df['N'] / len(df) * 100).round(1)
+flag_df[['flag', 'N', 'pct', 'meaning']].sort_values('flag').reset_index(drop=True)</code></pre></details>
+<h3 id="section-5">2.3 Price Variable Summaries</h3>
+<details class="code-fold"><summary>Show Python code · cell 9</summary><pre><code>desc = df[BANDS_C].describe(percentiles=[.10, .25, .50, .75, .90]).round(2)
+desc.loc['skew'] = df[BANDS_C].skew().round(2)
+desc.loc['annual_median'] = (df[BANDS_C].median() * 52).round(0)
+desc</code></pre></details>
+<h3 id="section-6">2.4 Socioeconomic Variable Summaries</h3>
+<details class="code-fold"><summary>Show Python code · cell 11</summary><pre><code>socio = ['MHI_2018', 'FME_2018', 'PR_F', 'FLFPR_20to64_Under6', 'FLFPR_20to64_6to17']
+df[socio].describe(percentiles=[.10, .25, .50, .75, .90]).round(2)</code></pre></details>
+<h2 id="section-7">3. Burden Calculation</h2><p>For each six-month age band and study year, weekly childcare prices are annualized and divided by two income benchmarks: median household income and female median earnings. This calculation produces the core affordability metric used throughout the exploratory analysis, dashboard, infographic, and slide deck.</p>
+<details class="code-fold"><summary>Show Python code · cell 13</summary><pre><code>AGE_COLS = {'infant': 'MCBto5', 'toddler': 'MCToddler', 'preschool': 'MCPreschool', 'schoolage': 'MCSA'}
+
+def add_burden_cols(frame):
+    out = frame.copy()
+    for key, col in AGE_COLS.items():
+        out[f'{key}_mhi'] = (out[col] * 52) / out['MHI_2018']
+        out[f'{key}_fme'] = (out[col] * 52) / out['FME_2018']
+    return out
+
+df = add_burden_cols(df)
+d18 = df[df.StudyYear == 2018].copy()
+
+def wavg(values, weights):
+    v = np.asarray(values, dtype=float)
+    w = np.asarray(weights, dtype=float)
+    mask = ~np.isnan(v) &amp; ~np.isnan(w)
+    return float(np.average(v[mask], weights=w[mask])) if mask.sum() else None
+
+d18[['infant_mhi', 'infant_fme']].describe().round(3)</code></pre></details>
+<h2 id="section-8">4. Exploratory Data Analysis</h2>
+<h3 id="section-9">4.1 Price Distributions</h3><p>All childcare price variables are right-skewed. The long right tail reflects higher-cost markets, particularly in more expensive urban areas.</p>
+<details class="code-fold"><summary>Show Python code · cell 16</summary><pre><code>fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+for ax, col, title in [
+    (axes[0], 'MCBto5',   'Center: Birth-5mo'),
+    (axes[1], 'MC24to29', 'Center: 24-29mo'),
+    (axes[2], 'MCSA',     'Center: School Age'),
+]:
+    data = df[col].dropna()
+    ax.hist(data, bins=50, color=BLUE, alpha=0.75, edgecolor='white', density=True)
+    data.plot.kde(ax=ax, color=RED, lw=2)
+    ax.axvline(data.median(), color=GREEN, lw=1.8, label=f'Median ${data.median():.0f}')
+    ax.axvline(data.mean(), color=ORANGE, lw=1.8, ls='--', label=f'Mean ${data.mean():.0f}')
+    ax.set_title(f'{title} (skew={data.skew():.2f})')
+    ax.set_xlabel('Weekly Price ($)')
+    ax.legend(fontsize=8)
+
+fig.suptitle('Price Distributions — Selected Center-Based Age Bands', fontsize=13)
+plt.tight_layout()
+plt.show()</code></pre></details>
+<h3 id="section-10">4.2 The Age-Band Price Gradient</h3><p>According to the technical guide, national summaries should be population-weighted. Without weighting, the greater number of smaller and often less expensive counties would disproportionately influence the national mean.</p>
+<details class="code-fold"><summary>Show Python code · cell 18</summary><pre><code>df_w = df.dropna(subset=['TotalPop'] + BANDS_C + BANDS_F)
+pw_c = [np.average(df_w[b], weights=df_w['TotalPop']) for b in BANDS_C]
+pw_f = [np.average(df_w[b], weights=df_w['TotalPop']) for b in BANDS_F]
+
+x = np.arange(len(LABELS))
+fig, ax = plt.subplots(figsize=(13, 5))
+ax.bar(x - 0.2, pw_c, 0.38, label='Center-Based', color=BLUE, alpha=0.85)
+ax.bar(x + 0.2, pw_f, 0.38, label='Family Childcare Home', color=PURPLE, alpha=0.85)
+
+for i, (c, f) in enumerate(zip(pw_c, pw_f)):
+    ax.text(i - 0.2, c + 1.5, f'${c:.0f}', ha='center', fontsize=7.5, color=BLUE)
+    ax.text(i + 0.2, f + 1.5, f'${f:.0f}', ha='center', fontsize=7.5, color=PURPLE)
+
+ax.set_xticks(x)
+ax.set_xticklabels(LABELS, fontsize=9)
+ax.set_ylabel('Population-Weighted Mean Weekly Price ($)')
+ax.set_title('Weekly Childcare Price Across 6-Month Age Bands (Population-Weighted)')
+ax.legend()
+ax.yaxis.set_major_formatter(mtick.StrMethodFormatter('${x:,.0f}'))
+plt.tight_layout()
+plt.show()</code></pre></details>
+<h3 id="section-11">4.3 Affordability Against Two Income Benchmarks</h3><p>The U.S. Department of Health and Human Services (HHS) defines childcare as affordable when it costs no more than 7% of family income. Measuring childcare costs against female median earnings (<code>FME_2018</code>), rather than only against household income, provides an additional perspective on the economic burden associated with paid care.</p>
+<details class="code-fold"><summary>Show Python code · cell 20</summary><pre><code>df_a = d18.dropna(subset=['MCBto5', 'MHI_2018', 'FME_2018', 'TotalPop']).copy()
+df_a['burden_hhi'] = df_a['MCBto5'] * 52 / df_a['MHI_2018'] * 100
+df_a['burden_fme'] = df_a['MCBto5'] * 52 / df_a['FME_2018'] * 100
+
+pw_hhi = np.average(df_a['burden_hhi'], weights=df_a['TotalPop'])
+pw_fme = np.average(df_a['burden_fme'], weights=df_a['TotalPop'])
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+for ax, col, label, color, pw in [
+    (axes[0], 'burden_hhi', '% of Household Income', RED, pw_hhi),
+    (axes[1], 'burden_fme', '% of Female Earnings', PURPLE, pw_fme),
+]:
+    ax.hist(df_a[col], bins=70, color=color, alpha=0.75, edgecolor='white', density=True)
+    df_a[col].plot.kde(ax=ax, color='black', lw=1.8)
+    ax.axvline(7, color='black', ls='--', lw=1.5, label='HHS 7% threshold')
+    ax.axvline(pw, color=color, ls='-', lw=2, label=f'Pop-weighted mean: {pw:.1f}%')
+    ax.set_xlabel(label)
+    ax.set_ylabel('Density')
+    ax.set_title(f'Annual Birth-5mo Center Cost as {label}')
+    ax.legend(fontsize=9)
+
+fig.suptitle('Childcare Affordability Burden — Household Income vs. Female Earnings (2018)')
+plt.tight_layout()
+plt.show()
+
+print(f'Population-weighted burden vs. household income: {pw_hhi:.1f}%')
+print(f'Population-weighted burden vs. female earnings:  {pw_fme:.1f}%')</code></pre></details>
+<h3 id="section-12">4.4 Real Affordability Trend, 2008-2018</h3>
+<details class="code-fold"><summary>Show Python code · cell 22</summary><pre><code>df_t = df.dropna(subset=['MCBto5', 'MHI_2018', 'FME_2018', 'TotalPop'])
+years = sorted(df_t['StudyYear'].unique())
+
+yr_price, yr_hhi, yr_fme = [], [], []
+for yr in years:
+    g = df_t[df_t.StudyYear == yr]
+    yr_price.append(np.average(g['MCBto5'], weights=g['TotalPop']))
+    yr_hhi.append(np.average(g['MCBto5'] * 52 / g['MHI_2018'] * 100, weights=g['TotalPop']))
+    yr_fme.append(np.average(g['MCBto5'] * 52 / g['FME_2018'] * 100, weights=g['TotalPop']))
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+axes[0].plot(years, yr_price, marker='o', color=BLUE, lw=2.5)
+axes[0].set_ylabel('Weekly Price ($)')
+axes[0].set_title('Pop-Weighted Mean Weekly Price\nBirth-5mo Center Care')
+axes[0].yaxis.set_major_formatter(mtick.StrMethodFormatter('${x:,.0f}'))
+for yr, p in zip(years, yr_price):
+    axes[0].text(yr, p + 2, f'${p:.0f}', ha='center', fontsize=8)
+
+axes[1].plot(years, yr_hhi, marker='o', color=RED, lw=2.5, label='% of Household Income')
+axes[1].plot(years, yr_fme, marker='s', color=PURPLE, lw=2.5, label='% of Female Earnings')
+axes[1].axhline(7, color='black', ls='--', lw=1.5, label='HHS 7% threshold')
+axes[1].set_ylabel('Annual Birth-5mo Cost as % of Income')
+axes[1].set_title('Real Affordability Burden Over Time (Population-Weighted)')
+axes[1].legend(fontsize=9)
+axes[1].yaxis.set_major_formatter(mtick.PercentFormatter())
+
+fig.suptitle('Childcare Cost and Burden Trends 2008-2018', fontsize=13)
+plt.tight_layout()
+plt.show()</code></pre></details>
+<h3 id="section-13">4.5 Geographic Variation</h3>
+<details class="code-fold"><summary>Show Python code · cell 24</summary><pre><code>df_s = df.dropna(subset=['MCBto5', 'TotalPop'])
+state_pw = (df_s.groupby('State_Abbreviation')
+            .apply(lambda g: np.average(g['MCBto5'], weights=g['TotalPop']))
+            .sort_values(ascending=False))
+
+colors_bar = [RED if v &gt; 200 else (ORANGE if v &gt; 160 else (BLUE if v &gt; 120 else GREEN)) for v in state_pw.values]
+
+fig, ax = plt.subplots(figsize=(16, 5))
+ax.bar(state_pw.index, state_pw.values, color=colors_bar, alpha=0.85, edgecolor='white')
+ax.axhline(state_pw.median(), color='black', ls='--', lw=1.5, label=f'Median ${state_pw.median():.0f}/wk')
+ax.set_title('Population-Weighted Mean Weekly Price by State - Birth-5mo Center Care')
+ax.set_ylabel('Weekly Price ($)')
+ax.yaxis.set_major_formatter(mtick.StrMethodFormatter('${x:,.0f}'))
+ax.tick_params(axis='x', labelsize=7.5)
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+print(f'Range: ${state_pw.min():.0f}/wk ({state_pw.idxmin()}) to ${state_pw.max():.0f}/wk ({state_pw.idxmax()}) '
+      f'-- {state_pw.max()/state_pw.min():.1f}x difference')</code></pre></details>
+<h3 id="section-14">4.6 Correlation Structure</h3>
+<details class="code-fold"><summary>Show Python code · cell 26</summary><pre><code>corr_vars = ['MCBto5', 'MFCCBto5', 'MHI_2018', 'FME_2018',
+             'PR_F', 'FLFPR_20to64_Under6', 'FLFPR_20to64_6to17']
+
+fig, ax = plt.subplots(figsize=(9, 7))
+sns.heatmap(
+    df[corr_vars].corr().round(2),
+    annot=True, fmt='.2f', cmap='RdYlBu_r',
+    center=0, vmin=-1, vmax=1, ax=ax,
+    linewidths=0.5, annot_kws={'size': 10}
+)
+ax.set_title('Correlation Matrix - Key Variables', fontsize=13)
+plt.tight_layout()
+plt.show()</code></pre></details>
+<h3 id="section-15">4.7 Female Labor-Force Participation Gap</h3>
+<details class="code-fold"><summary>Show Python code · cell 28</summary><pre><code>yr_u6, yr_617 = [], []
+for yr in years:
+    g = df[df.StudyYear == yr]
+    yr_u6.append(np.average(g['FLFPR_20to64_Under6'], weights=g['TotalPop']))
+    yr_617.append(np.average(g['FLFPR_20to64_6to17'], weights=g['TotalPop']))
+
+fig, ax = plt.subplots(figsize=(11, 5))
+ax.plot(years, yr_617, marker='s', color=GREEN, lw=2.5, label='Mothers - children 6-17')
+ax.plot(years, yr_u6, marker='o', color=RED, lw=2.5, label='Mothers - children under 6')
+ax.fill_between(years, yr_u6, yr_617, alpha=0.1, color=RED)
+
+for yr, u6, s17 in zip(years, yr_u6, yr_617):
+    if yr in [2008, 2013, 2018]:
+        ax.text(yr, (u6 + s17) / 2, f'{s17 - u6:.1f}pp', ha='center', fontsize=9)
+
+ax.set_ylabel('Female Labor Force Participation Rate (%)')
+ax.set_title('Female LFP Gap: Mothers of Young vs. Older Children (Population-Weighted)')
+ax.legend()
+ax.yaxis.set_major_formatter(mtick.PercentFormatter())
+plt.tight_layout()
+plt.show()</code></pre></details>
+<h2 id="section-16">5. State and County Detail</h2><p>This section supports the dashboard's map and drill-down views. It includes all four age bands and both affordability benchmarks at the state and county levels for 2018.</p>
+<details class="code-fold"><summary>Show Python code · cell 30</summary><pre><code>def state_row(g):
+    row = {}
+    for key in AGE_COLS:
+        row[f'{key}_mhi'] = wavg(g[f'{key}_mhi'], g['TotalPop'])
+        row[f'{key}_fme'] = wavg(g[f'{key}_fme'], g['TotalPop'])
+    row['infant_cost'] = wavg(g['MCBto5'], g['TotalPop'])
+    row['pop'] = g['TotalPop'].sum()
+    return pd.Series(row)
+
+state_summary = (
+    d18.groupby(['State_Abbreviation', 'State_Name'])
+       .apply(state_row)
+       .dropna(subset=['infant_fme'])
+       .reset_index()
+       .round(4)
+)
+no_infant_2018 = sorted(set(d18.loc[d18['MCBto5'].isna(), 'State_Abbreviation']) -
+                         set(d18.loc[d18['MCBto5'].notna(), 'State_Abbreviation']))
+print(f'{len(state_summary)} states with reported infant-band pricing in 2018')
+print('States with no infant-band pricing reported at all:', no_infant_2018)
+state_summary.sort_values('infant_fme', ascending=False).head(8)</code></pre></details>
+<details class="code-fold"><summary>Show Python code · cell 31</summary><pre><code>county_cols = ['State_Abbreviation', 'State_Name', 'County_Name', 'County_FIPS_Code', 'TotalPop',
+               'MHI_2018', 'FME_2018'] + list(AGE_COLS.values())
+counties = (
+    d18[county_cols]
+    .rename(columns={'State_Abbreviation': 'st', 'State_Name': 'state', 'County_Name': 'county',
+                      'County_FIPS_Code': 'fips', 'TotalPop': 'pop', 'MHI_2018': 'mhi', 'FME_2018': 'fme',
+                      'MCBto5': 'infant', 'MCToddler': 'toddler', 'MCPreschool': 'preschool', 'MCSA': 'schoolage'})
+    .round(2)
+)
+counties = counties.where(pd.notnull(counties), None)
+print(f'{len(counties)} counties with 2018 data')
+counties.head()</code></pre></details>
+<h2 id="section-17">6. Final Visualizations</h2><p>The following visualizations translate the analytical findings into a consistent visual system for the final project deliverables. A restrained color palette, direct labeling, and limited chart decoration emphasize the primary comparisons while preserving traceability to the calculations in this notebook.</p>
+<p>The final visualizations below are rendered directly in the notebook and also saved to the <code>figures</code> folder for use in the project deliverables.</p>
+<details class="code-fold"><summary>Show Python code · cell 34</summary><pre><code>import os
+os.makedirs('figures', exist_ok=True)
+
+INK, GRAY, GRID, ACCENT, GOOD = '#1A1A1A', '#6B7280', '#E5E7EB', '#004c6d', '#43799b'
+WHITE = '#FFFFFF'
+
+plt.rcParams.update({'font.family': 'sans-serif', 'axes.edgecolor': GRID, 'text.color': INK,
+                      'figure.facecolor': WHITE, 'axes.facecolor': WHITE, 'savefig.facecolor': WHITE})
+
+national = {'year': 2018}
+for key in AGE_COLS:
+    national[f'{key}_mhi'] = wavg(d18[f'{key}_mhi'], d18['TotalPop'])
+    national[f'{key}_fme'] = wavg(d18[f'{key}_fme'], d18['TotalPop'])
+
+mask = d18['infant_mhi'].notna()
+pop_total = d18.loc[mask, 'TotalPop'].sum()
+national['pct_counties_exceed_mhi'] = round((d18.loc[mask, 'infant_mhi'] &gt; 0.07).mean(), 4)
+national['pct_pop_exceed_fme'] = round(d18.loc[mask &amp; (d18['infant_fme'] &gt; 0.07), 'TotalPop'].sum() / pop_total, 4)
+
+national</code></pre></details>
+<details class="code-fold"><summary>Show Python code · cell 35</summary><pre><code># Deliverable chart 1: national trend, both benchmarks (feeds the slide deck's trend slide)
+trend_rows = []
+for yr in years:
+    g = df[df.StudyYear == yr]
+    row = {'year': yr}
+    for key in AGE_COLS:
+        row[f'{key}_mhi'] = wavg(g[f'{key}_mhi'], g['TotalPop'])
+        row[f'{key}_fme'] = wavg(g[f'{key}_fme'], g['TotalPop'])
+    trend_rows.append(row)
+trend_df = pd.DataFrame(trend_rows)
+
+fig, ax = plt.subplots(figsize=(8, 4.5))
+ax.plot(trend_df.year, trend_df.infant_fme * 100, color=ACCENT, lw=2.5, marker='o', markersize=5, label='% of Female Median Earnings')
+ax.plot(trend_df.year, trend_df.infant_mhi * 100, color=GRAY, lw=2.5, marker='o', markersize=5, label='% of Median Household Income')
+ax.set_ylim(0, 50)
+ax.set_ylabel('% of income spent on infant care')
+ax.spines[['top', 'right']].set_visible(False)
+ax.grid(axis='y', color=GRID, linewidth=1)
+ax.set_axisbelow(True)
+ax.legend(frameon=False, loc='upper left')
+ax.set_title('Childcare became less affordable overall, 2008-2018', loc='left', fontsize=13, fontweight='bold', color=INK)
+plt.tight_layout()
+plt.savefig('figures/deliverable_trend.png', dpi=200, bbox_inches='tight')
+plt.show()</code></pre></details>
+<details class="code-fold"><summary>Show Python code · cell 36</summary><pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+
+# 1. Data: use computed annual estimates rather than hard-coded rounded values.
+years = trend_df['year'].to_numpy()
+fme = trend_df['infant_fme'].to_numpy() * 100
+mhi = trend_df['infant_mhi'].to_numpy() * 100
+
+# 2. Styling
+
+TEAL = "#005A78"
+SLATE = "#6B7280"
+GRID = "#E5E7EB"
+WHITE = "#FFFFFF"
+
+
+# 3. Figure
+
+fig, ax = plt.subplots(
+    figsize=(10.5, 5.0),
+    facecolor=WHITE
+)
+
+ax.set_facecolor(WHITE)
+
+
+# 4. Shade the difference between the two measures
+
+ax.fill_between(
+    years,
+    mhi,
+    fme,
+    color=TEAL,
+    alpha=0.10,
+    zorder=1
+)
+
+
+# 5. Plot both series
+
+ax.plot(
+    years,
+    fme,
+    color=TEAL,
+    linewidth=3.0,
+    marker="o",
+    markersize=5,
+    zorder=3
+)
+
+ax.plot(
+    years,
+    mhi,
+    color=SLATE,
+    linewidth=2.5,
+    marker="o",
+    markersize=5,
+    zorder=3
+)
+
+
+# 6. Start labels
+
+ax.text(
+    2008 - 0.15,
+    fme[0] + 1.3,
+    f"{fme[0]:.0f}%",
+    color=TEAL,
+    fontsize=11,
+    fontweight="bold",
+    ha="center",
+    va="bottom"
+)
+
+ax.text(
+    2008 - 0.15,
+    mhi[0] - 1.2,
+    f"{mhi[0]:.0f}%",
+    color=SLATE,
+    fontsize=11,
+    fontweight="bold",
+    ha="center",
+    va="top"
+)
+
+
+# 7. Direct end labels
+
+ax.text(
+    2018 + 0.16,
+    fme[-1],
+    f"{fme[-1]:.0f}%  Female median earnings",
+    color=TEAL,
+    fontsize=11.5,
+    fontweight="bold",
+    va="center",
+    ha="left"
+)
+
+ax.text(
+    2018 + 0.16,
+    mhi[-1],
+    f"{mhi[-1]:.0f}%  Median household income",
+    color=SLATE,
+    fontsize=11.5,
+    fontweight="bold",
+    va="center",
+    ha="left"
+)
+
+
+# 8. Annotate the change in female-earnings burden
+
+change_fme = fme[-1] - fme[0]
+
+ax.annotate(
+    f"+{change_fme:.1f} pts",
+    xy=(2018, fme[-1]),
+    xytext=(2015.7, 46.0),
+    fontsize=13,
+    fontweight="bold",
+    color=TEAL,
+    ha="center",
+    va="center",
+    arrowprops=dict(
+        arrowstyle="-",
+        color=TEAL,
+        linewidth=1.1
+    )
+)
+
+
+# 9. Axes
+
+# Extra room on the right for direct labels
+ax.set_xlim(2007.7, 2020.6)
+
+# Professional zero baseline
+ax.set_ylim(0, 50)
+
+ax.set_xticks(years)
+
+ax.set_xticklabels(
+    years,
+    fontsize=9,
+    color=SLATE
+)
+
+ax.set_yticks([0, 10, 20, 30, 40, 50])
+
+ax.set_yticklabels(
+    ["0%", "10%", "20%", "30%", "40%", "50%"],
+    fontsize=9,
+    color=SLATE
+)
+
+
+# 10. Gridlines
+
+# Turn off automatic grid
+ax.grid(False)
+
+# Draw horizontal gridlines only above zero
+for y in [10, 20, 30, 40, 50]:
+    ax.axhline(
+        y=y,
+        color=GRID,
+        linewidth=0.9,
+        zorder=0
+    )
+
+ax.tick_params(
+    axis="y",
+    length=0
+)
+
+ax.tick_params(
+    axis="x",
+    length=0,
+    pad=6
+)
+
+
+# 11. Remove borders
+
+for spine in ax.spines.values():
+    spine.set_visible(False)
+
+
+# 12. Layout
+
+plt.subplots_adjust(
+    left=0.07,
+    right=0.83,
+    top=0.95,
+    bottom=0.13
+)
+
+
+# 13. Export
+
+plt.savefig(
+    "figures/deliverable_trend_final.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor=WHITE
+)
+
+plt.show()</code></pre></details>
+<details class="code-fold"><summary>Show Python code · cell 37</summary><pre><code># Deliverable chart 2: burden by age group (feeds slide deck)
+keys = ['infant', 'toddler', 'preschool', 'schoolage']
+vals = [national[f'{k}_fme'] * 100 for k in keys]
+age_labels = ['Infant', 'Toddler', 'Preschool', 'School age']
+
+fig, ax = plt.subplots(figsize=(7, 4))
+y = range(len(keys))
+ax.barh(y, vals, color=ACCENT, height=0.6)
+ax.set_yticks(y)
+ax.set_yticklabels(age_labels, fontsize=12)
+ax.invert_yaxis()
+for i, v in enumerate(vals):
+    ax.text(v + 0.7, i, f'{v:.1f}%', va='center', fontsize=11, color=INK, fontweight='bold')
+ax.set_xlim(0, max(vals) * 1.2)
+ax.spines[['top', 'right', 'left']].set_visible(False)
+ax.set_xticks([])
+ax.set_title('Infant care creates the greatest burden', loc='left', fontsize=13, fontweight='bold', color=INK)
+plt.tight_layout()
+plt.savefig('figures/deliverable_age_bars.png', dpi=200, bbox_inches='tight')
+plt.show()</code></pre></details>
+<details class="code-fold"><summary>Show Python code · cell 38</summary><pre><code># Deliverable chart 3: MHI vs FME, all four age groups (feeds the slide deck's core-finding slide)
+mhi_vals = [national[f'{k}_mhi'] * 100 for k in keys]
+fme_vals = [national[f'{k}_fme'] * 100 for k in keys]
+
+fig, ax = plt.subplots(figsize=(8, 4.5))
+xpos = np.arange(len(keys))
+ax.bar(xpos - 0.18, mhi_vals, 0.36, color=GRAY, label='Household income (MHI)')
+ax.bar(xpos + 0.18, fme_vals, 0.36, color=ACCENT, label='Female median earnings (FME)')
+for i, (m, f) in enumerate(zip(mhi_vals, fme_vals)):
+    ax.text(i - 0.18, m + 0.8, f'{m:.1f}%', ha='center', fontsize=9.5, color=INK)
+    ax.text(i + 0.18, f + 0.8, f'{f:.1f}%', ha='center', fontsize=9.5, color=INK, fontweight='bold')
+ax.set_xticks(xpos)
+ax.set_xticklabels(age_labels)
+ax.spines[['top', 'right', 'left']].set_visible(False)
+ax.set_yticks([])
+ax.legend(frameon=False, loc='upper right')
+ax.set_title('The benchmark you choose changes the story', loc='left', fontsize=13, fontweight='bold', color=INK)
+plt.tight_layout()
+plt.savefig('figures/deliverable_mhi_vs_fme.png', dpi=200, bbox_inches='tight')
+plt.show()
+
+ratios = [f / m for m, f in zip(mhi_vals, fme_vals)]
+print('FME/MHI ratio by age group:', [round(r, 2) for r in ratios])</code></pre></details>
+<details class="code-fold"><summary>Show Python code · cell 39</summary><pre><code># Deliverable chart 5: the 7%-vs-actual threshold bar (feeds the infographic)
+mhi_pct = national['infant_mhi']
+
+fig, ax = plt.subplots(figsize=(8, 2.2))
+ax.barh([0], [mhi_pct * 100], color=ACCENT, height=0.5)
+ax.barh([0], [max(0, 25 - mhi_pct * 100)], left=[mhi_pct * 100], color='#F3F4F6', height=0.5)
+ax.axvline(7, color=GRAY, linestyle='--', linewidth=1.5)
+ax.text(7, 0.42, '7% threshold', ha='center', fontsize=9, color=GRAY)
+ax.text(mhi_pct * 100 / 2, 0, f'{mhi_pct*100:.1f}%', ha='center', va='center', color='white', fontsize=12, fontweight='bold')
+ax.set_xlim(0, 25)
+ax.set_ylim(-0.5, 0.6)
+ax.set_yticks([])
+ax.set_xlabel('% of household income')
+ax.spines[['top', 'right', 'left']].set_visible(False)
+ax.set_title('Infant care costs nearly 3\u00d7 what the federal government calls affordable', loc='left', fontsize=12, fontweight='bold', color=INK)
+plt.tight_layout()
+plt.savefig('figures/deliverable_infographic_threshold.png', dpi=200, bbox_inches='tight')
+plt.show()
+
+print(f"Ratio to 7% threshold: {mhi_pct/0.07:.2f}x")</code></pre></details>
+<details class="code-fold"><summary>Show Python code · cell 40</summary><pre><code># AFFORDABILITY BAR
+
+import numpy as np
+import matplotlib.pyplot as plt
+from pathlib import Path
+
+OUT = Path("figures")
+OUT.mkdir(exist_ok=True)
+
+NAVY = "#17324D"
+BLUE = "#005A78"
+SLATE = "#6B7280"
+LIGHT_GRAY = "#E5E7EB"
+WHITE = "#FFFFFF"
+
+HHS_THRESHOLD = 7
+
+affordability_data = df[
+    (df["StudyYear"] == 2018) &amp;
+    df["MCBto5"].notna() &amp;
+    df["MHI_2018"].notna() &amp;
+    df["TotalPop"].notna()
+].copy()
+
+ACTUAL_BURDEN = np.average(
+    affordability_data["MCBto5"] * 52 / affordability_data["MHI_2018"] * 100,
+    weights=affordability_data["TotalPop"]
+)
+
+fig, ax = plt.subplots(
+    figsize=(10.5, 2.0),
+    facecolor=WHITE
+)
+
+ax.set_facecolor(WHITE)
+
+ax.set_xlim(0, 25)
+ax.set_ylim(-0.85, 0.90)
+ax.set_yticks([])
+
+for spine in ax.spines.values():
+    spine.set_visible(False)
+
+ax.barh(
+    y=0,
+    width=25,
+    height=0.28,
+    color=LIGHT_GRAY,
+    edgecolor="none",
+    zorder=1
+)
+
+ax.barh(
+    y=0,
+    width=ACTUAL_BURDEN,
+    height=0.28,
+    color=BLUE,
+    edgecolor="none",
+    zorder=2
+)
+
+ax.vlines(
+    x=HHS_THRESHOLD,
+    ymin=-0.14,
+    ymax=0.14,
+    color=WHITE,
+    linewidth=1.5,
+    linestyles="--",
+    zorder=4
+)
+
+ax.text(
+    HHS_THRESHOLD,
+    0.28,
+    "7%",
+    ha="center",
+    va="bottom",
+    fontsize=11,
+    fontweight="bold",
+    color=NAVY
+)
+
+ax.text(
+    ACTUAL_BURDEN,
+    0.28,
+    f"{ACTUAL_BURDEN:.0f}%",
+    ha="center",
+    va="bottom",
+    fontsize=11,
+    fontweight="bold",
+    color=BLUE
+)
+
+ax.set_xticks([0, 5, 10, 15, 20, 25])
+
+ax.set_xticklabels(
+    ["0%", "5%", "10%", "15%", "20%", "25%"],
+    fontsize=10,
+    color=SLATE
+)
+
+ax.tick_params(
+    axis="x",
+    length=0,
+    pad=6
+)
+
+bracket_y = -0.34
+
+ax.plot(
+    [HHS_THRESHOLD, ACTUAL_BURDEN],
+    [bracket_y, bracket_y],
+    color=NAVY,
+    linewidth=1
+)
+
+ax.plot(
+    [HHS_THRESHOLD, HHS_THRESHOLD],
+    [bracket_y, bracket_y + 0.07],
+    color=NAVY,
+    linewidth=1
+)
+
+ax.plot(
+    [ACTUAL_BURDEN, ACTUAL_BURDEN],
+    [bracket_y, bracket_y + 0.07],
+    color=NAVY,
+    linewidth=1
+)
+
+midpoint = (HHS_THRESHOLD + ACTUAL_BURDEN) / 2
+
+ax.text(
+    midpoint,
+    -0.48,
+    "Nearly 3× the affordable threshold",
+    ha="center",
+    va="top",
+    fontsize=10.5,
+    fontweight="bold",
+    color=BLUE
+)
+
+plt.subplots_adjust(
+    left=0.04,
+    right=0.98,
+    top=0.95,
+    bottom=0.25
+)
+
+plt.savefig(
+    OUT / "infographic_affordability_bar_final.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor=WHITE
+)
+
+plt.show()
+
+print(f"HHS affordability threshold: {HHS_THRESHOLD}%")
+print(
+    f"National 2018 infant-care burden: "
+    f"{ACTUAL_BURDEN:.1f}% of median household income"
+)
+print(
+    f"Multiple of HHS threshold: "
+    f"{ACTUAL_BURDEN / HHS_THRESHOLD:.1f}x"
+)</code></pre></details>
+<h2 id="section-18">7. Final Geographic Visualization</h2><p>To communicate geographic variation in affordability, I mapped 2018 center-based infant-care costs as a share of female median earnings. State estimates are derived from county-level data and are population-weighted before mapping.</p><p>States without a reported infant-care price are displayed separately rather than treated as zero or imputed. This approach preserves the distinction between a genuinely low burden and missing price data.</p>
+<h3 id="section-19">Geographic Finding</h3><p>Among states with reported infant-care pricing, the estimated burden ranged from about <strong>17% of female median earnings in Mississippi to 57% in California</strong>, a spread of nearly 40 percentage points. The map also makes data completeness visible by distinguishing states with no reported infant-care price.</p>
+<details class="code-fold"><summary>Show Python code · cell 43</summary><pre><code># Final state choropleth: infant-care burden as % of female median earnings, 2018
+
+# 1. State FIPS lookup
+
+STATE_FIPS = {
+    'AL':'01','AK':'02','AZ':'04','AR':'05','CA':'06','CO':'08',
+    'CT':'09','DE':'10','DC':'11','FL':'12','GA':'13','HI':'15',
+    'ID':'16','IL':'17','IN':'18','IA':'19','KS':'20','KY':'21',
+    'LA':'22','ME':'23','MD':'24','MA':'25','MI':'26','MN':'27',
+    'MS':'28','MO':'29','MT':'30','NE':'31','NV':'32','NH':'33',
+    'NJ':'34','NM':'35','NY':'36','NC':'37','ND':'38','OH':'39',
+    'OK':'40','OR':'41','PA':'42','RI':'44','SC':'45','SD':'46',
+    'TN':'47','TX':'48','UT':'49','VT':'50','VA':'51','WA':'53',
+    'WV':'54','WI':'55','WY':'56'
+}
+
+FIPS_TO_ABBR = {v: k for k, v in STATE_FIPS.items()}
+
+
+# 2. Styling
+
+cmap = LinearSegmentedColormap.from_list(
+    "female_earnings_burden",
+    ["#E8F1F5", "#9ABBCB", "#4E88A3", "#005A78"]
+)
+
+NO_DATA_COLOR = "#E5E7EB"
+TEXT = "#17324D"
+GRAY = "#6B7280"
+WHITE = "#FFFFFF"
+
+
+# 3. Load county geometry and dissolve to state boundaries
+
+with open("counties_fips.json") as f:
+    counties_geo = json.load(f)
+
+gdf = gpd.GeoDataFrame.from_features(
+    counties_geo["features"],
+    crs="EPSG:4269"
+)
+
+gdf["state_fips"] = gdf["GEO_ID"].str[-5:-3]
+
+states_geo = (
+    gdf
+    .dissolve(by="state_fips")
+    .reset_index()
+)
+
+states_geo["st"] = states_geo["state_fips"].map(FIPS_TO_ABBR)
+
+states_geo = (
+    states_geo[states_geo["st"].notna()]
+    .merge(
+        state_summary[
+            ["State_Abbreviation", "State_Name", "infant_fme"]
+        ],
+        left_on="st",
+        right_on="State_Abbreviation",
+        how="left"
+    )
+)
+
+states_geo["pct"] = states_geo["infant_fme"] * 100
+
+
+# 4. Project CONUS and reposition Alaska + Hawaii
+
+conus = (
+    states_geo[~states_geo["st"].isin(["AK", "HI"])]
+    .to_crs("EPSG:5070")
+)
+
+ak = states_geo[
+    states_geo["st"] == "AK"
+].to_crs("EPSG:3338")
+
+hi = states_geo[
+    states_geo["st"] == "HI"
+].to_crs("EPSG:3563")
+
+
+# CONUS bounds
+cminx, cminy, cmaxx, cmaxy = conus.total_bounds
+cw = cmaxx - cminx
+ch = cmaxy - cminy
+
+
+# ---- Alaska ----
+ak_bounds = ak.total_bounds
+
+ak["geometry"] = ak["geometry"].apply(
+    lambda g: scale(
+        g,
+        xfact=0.28,
+        yfact=0.28,
+        origin=(ak_bounds[0], ak_bounds[1])
+    )
+)
+
+ak_bounds = ak.total_bounds
+
+ak["geometry"] = ak["geometry"].apply(
+    lambda g: translate(
+        g,
+        xoff=cminx - ak_bounds[0] + 0.04 * cw,
+        yoff=cminy - ak_bounds[3] - 0.08 * ch
+    )
+)
+
+
+# ---- Hawaii ----
+hi_bounds = hi.total_bounds
+
+hi["geometry"] = hi["geometry"].apply(
+    lambda g: translate(
+        g,
+        xoff=cminx - hi_bounds[0] + 0.28 * cw,
+        yoff=cminy - hi_bounds[3] - 0.08 * ch
+    )
+)
+
+
+# Combine in display coordinates
+for geo in (conus, ak, hi):
+    geo.crs = None
+
+combined = gpd.GeoDataFrame(
+    pd.concat(
+        [conus, ak, hi],
+        ignore_index=True
+    ),
+    geometry="geometry"
+)
+
+
+# 5. Separate states with data vs. missing data
+
+has_data = combined[
+    combined["pct"].notna()
+].copy()
+
+no_data = combined[
+    combined["pct"].isna()
+].copy()
+
+vmin = has_data["pct"].min()
+vmax = has_data["pct"].max()
+
+lowest = has_data.loc[
+    has_data["pct"].idxmin()
+]
+
+highest = has_data.loc[
+    has_data["pct"].idxmax()
+]
+
+
+# 6. Figure + map
+
+fig = plt.figure(
+    figsize=(11, 6.2),
+    facecolor=WHITE
+)
+
+# Main map area
+ax = fig.add_axes(
+    [0.04, 0.22, 0.92, 0.73]
+)
+
+# Missing-data states
+no_data.plot(
+    ax=ax,
+    color=NO_DATA_COLOR,
+    edgecolor=WHITE,
+    linewidth=1.1,
+    hatch="///"
+)
+
+# States with reported values
+has_data.plot(
+    ax=ax,
+    column="pct",
+    cmap=cmap,
+    edgecolor=WHITE,
+    linewidth=1.1,
+    vmin=vmin,
+    vmax=vmax
+)
+
+ax.set_axis_off()
+
+
+# 7. Annotate California and Mississippi
+
+def state_point(row):
+    pt = row.geometry.representative_point()
+    return pt.x, pt.y
+
+
+# California
+ca = has_data.loc[
+    has_data["st"] == "CA"
+].iloc[0]
+
+ca_x, ca_y = state_point(ca)
+
+ax.annotate(
+    f"CA  {ca['pct']:.0f}%",
+    xy=(ca_x, ca_y),
+    xytext=(-78, 18),
+    textcoords="offset points",
+    fontsize=12,
+    fontweight="bold",
+    color=TEXT,
+    ha="left",
+    va="center",
+    arrowprops=dict(
+        arrowstyle="-",
+        color=GRAY,
+        linewidth=0.9
+    )
+)
+
+
+# Mississippi
+ms = has_data.loc[
+    has_data["st"] == "MS"
+].iloc[0]
+
+ms_x, ms_y = state_point(ms)
+
+ax.annotate(
+    f"MS  {ms['pct']:.0f}%",
+    xy=(ms_x, ms_y),
+    xytext=(35, -28),
+    textcoords="offset points",
+    fontsize=12,
+    fontweight="bold",
+    color=TEXT,
+    ha="left",
+    va="center",
+    arrowprops=dict(
+        arrowstyle="-",
+        color=GRAY,
+        linewidth=0.9
+    )
+)
+
+
+# 8. Continuous color scale
+
+norm = mpl.colors.Normalize(
+    vmin=vmin,
+    vmax=vmax
+)
+
+sm = mpl.cm.ScalarMappable(
+    cmap=cmap,
+    norm=norm
+)
+
+sm.set_array([])
+
+# Compact colorbar directly beneath map
+cax = fig.add_axes(
+    [0.12, 0.115, 0.34, 0.025]
+)
+
+cb = fig.colorbar(
+    sm,
+    cax=cax,
+    orientation="horizontal"
+)
+
+cb.set_ticks(
+    [20, 30, 40, 50]
+)
+
+cb.ax.tick_params(
+    labelsize=9,
+    colors=GRAY,
+    length=0,
+    pad=4
+)
+
+cb.outline.set_visible(False)
+
+# Put colorbar label below the scale
+fig.text(
+    0.12,
+    0.067,
+    "% of female median earnings required for infant care",
+    fontsize=10,
+    color=GRAY,
+    ha="left"
+)
+
+
+# 9. Missing-data legend
+
+missing_patch = Patch(
+    facecolor=NO_DATA_COLOR,
+    edgecolor="#B8C0C8",
+    hatch="///",
+    label="No infant-care price reported"
+)
+
+# Same row as the gradient legend
+fig.legend(
+    handles=[missing_patch],
+    loc="center left",
+    bbox_to_anchor=(0.57, 0.113),
+    frameon=False,
+    fontsize=10,
+    labelcolor=GRAY,
+    handlelength=1.8,
+    borderaxespad=0
+)
+
+
+# 10. Export
+
+plt.savefig(
+    "figures/deliverable_state_map_final.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor=WHITE
+)
+
+plt.show()
+
+
+# 11. Optional validation output
+
+print(
+    f"State burden range: "
+    f"{lowest['State_Name']} {vmin:.1f}% "
+    f"to {highest['State_Name']} {vmax:.1f}%"
+)
+
+print(
+    f"States with reported infant pricing: "
+    f"{len(has_data)}"
+)
+
+print(
+    "No reported infant-band pricing:",
+    sorted(
+        no_data["st"]
+        .dropna()
+        .tolist()
+    )
+)</code></pre></details>
+<h2 id="section-20">8. Data Export</h2><p>The derived national, trend, state, and county-level measures are exported for use in the Streamlit dashboard and other final project deliverables. The JSON output supports the interactive dashboard, while flat files provide reusable tabular outputs.</p>
+<details class="code-fold"><summary>Show Python code · cell 45</summary><pre><code>pop_exceed = {}
+for key in AGE_COLS:
+    for benchmark in ('mhi', 'fme'):
+        col = f'{key}_{benchmark}'
+        m = d18[col].notna() &amp; d18['TotalPop'].notna()
+        total = d18.loc[m, 'TotalPop'].sum()
+        pop_exceed[col] = d18.loc[m &amp; (d18[col] &gt; 0.07), 'TotalPop'].sum() / total if total else np.nan
+
+national_export = {
+    'year': 2018,
+    **{f'{k}_{b}': national[f'{k}_{b}'] for k in AGE_COLS for b in ('mhi', 'fme')},
+    'pop_total': int(pop_total),
+    **{f'pct_pop_exceed_{k}': round(v, 4) for k, v in pop_exceed.items()},
+    'pct_counties_exceed_mhi': national['pct_counties_exceed_mhi'],
+    'no_infant_2018': no_infant_2018,
+}
+
+trend_export = trend_df.rename(columns={'year': 'StudyYear'}).round(4).to_dict(orient='records')
+
+data = {
+    'national': national_export,
+    'trend': trend_export,
+    'states': state_summary.to_dict(orient='records'),
+    'counties': counties.to_dict(orient='records'),
+}
+
+with open('childcare_data.json', 'w') as f:
+    def clean_json(value):
+        if isinstance(value, dict):
+            return {k: clean_json(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [clean_json(v) for v in value]
+        if isinstance(value, (float, np.floating)) and not np.isfinite(value):
+            return None
+        if isinstance(value, np.generic):
+            return value.item()
+        return value
+    json.dump(clean_json(data), f, allow_nan=False)
+
+trend_df.to_csv('trend.csv', index=False)
+state_summary.to_csv('state_summary.csv', index=False)
+counties.to_csv('counties_2018.csv', index=False)
+
+print('Exported: childcare_data.json, trend.csv, state_summary.csv, counties_2018.csv')
+print('Exported charts to figures/: deliverable_trend.png, deliverable_age_bars.png,')
+print('  deliverable_mhi_vs_fme.png, deliverable_state_rank.png, deliverable_paycheck_stub.png')</code></pre></details>
+<h2 id="section-21">9. Supporting Trends</h2><p>To place the national affordability gap in broader context, I examined three additional descriptive patterns: maternal labor-force participation by child age, childcare burden across child age groups, and changes in the population-weighted weekly price of infant care over time.</p><p>These analyses complement the primary affordability findings by showing how the burden changes across stages of childhood and over time. The workforce comparison is descriptive and is not intended to establish a causal effect of childcare prices on labor-force participation.</p>
+<details class="code-fold"><summary>Show Python code · cell 47</summary><pre><code>
+import json
+import pandas as pd
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.patches import Patch
+from shapely.affinity import scale, translate
+
+OUT = Path("figures")
+OUT.mkdir(exist_ok=True)
+
+# Style
+
+NAVY = "#17324D"
+TEAL = "#005A78"
+LIGHT_TEAL = "#A9C9D6"
+SLATE = "#6B7280"
+WHITE = "#FFFFFF"
+
+# Shared data
+
+years = sorted(df["StudyYear"].dropna().unique())
+
+
+# 1. Workforce participation
+# Mothers of children under 6 vs. children 6–17
+
+yr_u6 = []
+yr_617 = []
+
+for yr in years:
+    g = df[
+        (df["StudyYear"] == yr) &amp;
+        df["FLFPR_20to64_Under6"].notna() &amp;
+        df["FLFPR_20to64_6to17"].notna() &amp;
+        df["TotalPop"].notna()
+    ]
+
+    yr_u6.append(
+        np.average(
+            g["FLFPR_20to64_Under6"],
+            weights=g["TotalPop"]
+        )
+    )
+
+    yr_617.append(
+        np.average(
+            g["FLFPR_20to64_6to17"],
+            weights=g["TotalPop"]
+        )
+    )
+
+yr_u6 = np.array(yr_u6)
+yr_617 = np.array(yr_617)
+
+fig, ax = plt.subplots(figsize=(3.0, 1.45), facecolor=WHITE)
+ax.set_facecolor(WHITE)
+
+ax.fill_between(
+    years, yr_u6, yr_617,
+    color=LIGHT_TEAL,
+    alpha=0.25,
+    zorder=1
+)
+
+ax.plot(years, yr_617, color=TEAL, linewidth=2.4, zorder=3)
+ax.plot(years, yr_u6, color=SLATE, linewidth=2.4, zorder=3)
+
+ax.scatter(years[-1], yr_617[-1], s=30, color=TEAL, zorder=4)
+ax.scatter(years[-1], yr_u6[-1], s=30, color=SLATE, zorder=4)
+
+ax.text(
+    years[-1] + 0.25, yr_617[-1],
+    "Children\n6–17",
+    ha="left", va="center",
+    fontsize=8, fontweight="bold",
+    color=TEAL, linespacing=0.9
+)
+
+ax.text(
+    years[-1] + 0.25, yr_u6[-1],
+    "Children\nunder 6",
+    ha="left", va="center",
+    fontsize=8, fontweight="bold",
+    color=SLATE, linespacing=0.9
+)
+
+ax.set_xticks([years[0], years[-1]])
+ax.set_xticklabels(
+    [int(years[0]), int(years[-1])],
+    fontsize=8,
+    color=SLATE
+)
+
+ax.set_xlim(years[0], years[-1] + 2)
+
+lower = min(yr_u6.min(), yr_617.min())
+upper = max(yr_u6.max(), yr_617.max())
+ax.set_ylim(lower - 3, upper + 3)
+
+ax.set_yticks([])
+ax.tick_params(axis="x", length=0, pad=3)
+
+for spine in ax.spines.values():
+    spine.set_visible(False)
+
+plt.tight_layout(pad=0.2)
+plt.savefig(
+    OUT / "micro_workforce_participation.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor=WHITE
+)
+plt.show()
+
+
+# 2. Burden falls with age
+# National childcare burden as % of female median earnings
+
+keys = ["infant", "toddler", "preschool", "schoolage"]
+age_labels = ["Infant", "Toddler", "Pre-K", "School\nage"]
+
+age_vals = np.array([
+    national[f"{k}_fme"] * 100
+    for k in keys
+])
+
+fig, ax = plt.subplots(figsize=(3.0, 1.45), facecolor=WHITE)
+ax.set_facecolor(WHITE)
+
+x = np.arange(len(age_labels))
+
+ax.plot(
+    x, age_vals,
+    color=LIGHT_TEAL,
+    linewidth=2.2,
+    zorder=1
+)
+
+ax.scatter(
+    x, age_vals,
+    s=55,
+    color=TEAL,
+    zorder=3
+)
+
+ax.text(
+    x[0], age_vals[0] + 2.0,
+    f"{age_vals[0]:.0f}%",
+    ha="center", va="bottom",
+    fontsize=11, fontweight="bold",
+    color=TEAL
+)
+
+ax.text(
+    x[-1], age_vals[-1] - 2.0,
+    f"{age_vals[-1]:.0f}%",
+    ha="center", va="top",
+    fontsize=10, fontweight="bold",
+    color=NAVY
+)
+
+ax.set_xticks(x)
+ax.set_xticklabels(age_labels, fontsize=7.5, color=SLATE)
+
+ax.set_ylim(0, age_vals.max() * 1.25)
+ax.set_yticks([])
+ax.tick_params(axis="x", length=0, pad=3)
+
+for spine in ax.spines.values():
+    spine.set_visible(False)
+
+plt.tight_layout(pad=0.2)
+plt.savefig(
+    OUT / "micro_burden_by_age.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor=WHITE
+)
+plt.show()
+
+
+# 3. Infant-care price trend
+# Population-weighted weekly Birth–5mo center-care price
+
+yr_price = []
+
+for yr in years:
+    g = df[
+        (df["StudyYear"] == yr) &amp;
+        df["MCBto5"].notna() &amp;
+        df["TotalPop"].notna()
+    ]
+
+    yr_price.append(
+        np.average(
+            g["MCBto5"],
+            weights=g["TotalPop"]
+        )
+    )
+
+yr_price = np.array(yr_price)
+
+price_change_pct = ((yr_price[-1] / yr_price[0]) - 1) * 100
+
+fig, ax = plt.subplots(figsize=(3.0, 1.45), facecolor=WHITE)
+ax.set_facecolor(WHITE)
+
+ax.plot(
+    years, yr_price,
+    color=TEAL,
+    linewidth=2.5,
+    zorder=2
+)
+
+ax.scatter(
+    [years[0], years[-1]],
+    [yr_price[0], yr_price[-1]],
+    s=40,
+    color=TEAL,
+    zorder=3
+)
+
+# Offset labels in display units so spacing remains consistent
+ax.annotate(
+    f"${yr_price[0]:.0f}",
+    xy=(years[0], yr_price[0]),
+    xytext=(0, -12),
+    textcoords="offset points",
+    ha="center",
+    va="top",
+    fontsize=9,
+    fontweight="bold",
+    color=NAVY
+)
+
+ax.annotate(
+    f"${yr_price[-1]:.0f}",
+    xy=(years[-1], yr_price[-1]),
+    xytext=(0, 14),
+    textcoords="offset points",
+    ha="center",
+    va="bottom",
+    fontsize=10,
+    fontweight="bold",
+    color=TEAL
+)
+
+ax.text(
+    0.50, 0.91,
+    f"+{price_change_pct:.0f}%",
+    transform=ax.transAxes,
+    ha="center",
+    va="top",
+    fontsize=11,
+    fontweight="bold",
+    color=TEAL
+)
+
+ax.set_xticks([years[0], years[-1]])
+ax.set_xticklabels(
+    [int(years[0]), int(years[-1])],
+    fontsize=8,
+    color=SLATE
+)
+
+ax.set_xlim(years[0] - 0.3, years[-1] + 0.3)
+ax.set_ylim(0, yr_price.max() * 1.32)
+
+ax.set_yticks([])
+ax.tick_params(axis="x", length=0, pad=3)
+
+for spine in ax.spines.values():
+    spine.set_visible(False)
+
+plt.tight_layout(pad=0.25)
+plt.savefig(
+    OUT / "micro_infant_price_trend.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor=WHITE
+)
+plt.show()
+
+
+# Validation values
+
+workforce_gap = yr_617[-1] - yr_u6[-1]
+
+print(
+    f"Workforce participation gap, {int(years[-1])}: "
+    f"{workforce_gap:.1f} percentage points"
+)
+
+print(
+    f"Age burden: {age_vals[0]:.1f}% infant → "
+    f"{age_vals[-1]:.1f}% school age"
+)
+
+print(
+    f"Infant weekly price: ${yr_price[0]:.0f} in "
+    f"{int(years[0])} → ${yr_price[-1]:.0f} in "
+    f"{int(years[-1])} ({price_change_pct:+.0f}%)"
+)
+</code></pre></details>
+<h3 id="section-22">Supporting Findings</h3><ul><li><strong>Workforce participation:</strong> Mothers of children under age 6 consistently had lower labor-force participation rates than mothers of children ages 6-17. In 2018, the population-weighted gap was approximately 6.2 percentage points.</li><li><strong>Burden by age:</strong> Childcare consumed the largest share of female median earnings during infancy and declined as children aged, from approximately 42% for infant care to 27% for school-age care.</li><li><strong>Price trend:</strong> Population-weighted weekly infant-care prices increased from approximately $192 in 2008 to $239 in 2018, a 25% increase over the study period.</li></ul><p>These patterns provide context for the affordability findings but should not be interpreted as evidence that childcare prices cause differences in maternal labor-force participation.</p>
+<h2 id="section-23">10. Ethical Considerations and Limitations</h2><p>This analysis uses aggregate economic and childcare price data to describe affordability patterns rather than individual family experiences. Several limitations should be considered when interpreting the findings.</p><p>First, childcare price data are not available for every county or state. Missing prices are retained as missing rather than treated as zero. In addition, some values in the National Database of Childcare Prices are based on imputation procedures documented in the technical guide. Population weighting improves the representation of national and state populations, but aggregated estimates can still obscure substantial variation within states and among individual households.</p><p>Second, median household income and female median earnings provide useful but different affordability benchmarks. Neither measure captures every family's disposable income, childcare arrangements, subsidies, or other financial circumstances. Female median earnings are used to examine the economic context surrounding women's employment, not to suggest that responsibility for childcare belongs primarily to women.</p><p>Third, the relationships presented in this analysis are descriptive. In particular, differences in maternal labor-force participation by child age should not be interpreted as evidence that childcare prices cause differences in employment. Other economic, demographic, policy, and household factors may contribute to the observed patterns.</p><p>Finally, responsible communication of the findings requires transparency about data availability, measurement, and uncertainty. The final visualizations identify missing data, clearly label the income denominator used for each affordability measure, and avoid representing unavailable observations as observed values.</p>
+<h2 id="section-24">11. Summary of Findings</h2><p>The analysis identifies childcare affordability as a substantial and multidimensional economic burden. In 2018, center-based infant care consumed approximately <strong>19% of median household income</strong> nationally, well above the federal affordability benchmark of 7%. Measured against female median earnings, the burden was approximately <strong>42%</strong>.</p><p>National averages also mask meaningful geographic variation. Among states with reported infant-care pricing, the burden relative to female median earnings ranged from approximately <strong>17% in Mississippi to 57% in California</strong>. The burden was highest during infancy and declined as children aged, while population-weighted weekly infant-care prices increased by approximately <strong>25% from 2008 to 2018</strong>.</p><p>Maternal labor-force participation also differed by child age. Mothers of children under age 6 consistently participated at lower rates than mothers of children ages 6-17. Because these analyses are descriptive, this relationship should be interpreted as contextual rather than causal.</p><p>A final limitation is data completeness. States without reported infant-care pricing were retained as missing in the geographic analysis rather than treated as zero or imputed. This limitation is disclosed in the visualizations and should be considered when interpreting state comparisons.</p>
+<p><a href="childcare-affordability.html">Return to case study</a></p></main><aside class="editorial-toc"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#section-1">1. Introduction</a></li><li><a href="#section-2">2. Descriptive Statistics</a></li><li><a href="#section-7">3. Burden Calculation</a></li><li><a href="#section-8">4. Exploratory Data Analysis</a></li><li><a href="#section-16">5. State and County Detail</a></li><li><a href="#section-17">6. Final Visualizations</a></li><li><a href="#section-18">7. Final Geographic Visualization</a></li><li><a href="#section-20">8. Data Export</a></li><li><a href="#section-21">9. Supporting Trends</a></li><li><a href="#section-23">10. Ethical Considerations and Limitations</a></li><li><a href="#section-24">11. Summary of Findings</a></li></ul></nav></aside></div></body></html>
