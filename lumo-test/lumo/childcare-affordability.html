@@ -2209,7 +2209,7 @@ body{color:#252525;background:#fff;font-family:var(--bs-body-font-family);line-h
 </style>
 <style type="text/css">:root{--project-accent:#005673}
 </style>
-</head>
+<style>.proof-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:24px 0}.proof-products article{border-top:1px solid #d9e5e9;padding-top:16px}.proof-products img{width:100%;height:200px;object-fit:contain;object-position:top;border:1px solid #e2e8f0}.proof-products h3{margin:12px 0 8px}.proof-products a{font-weight:600}.proof-note{font-size:.87rem;color:#536975}.proof-workflow li{padding:8px 0}@media(max-width:600px){.proof-products{grid-template-columns:1fr}}</style></head>
 
 <body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
@@ -2219,9 +2219,9 @@ body{color:#252525;background:#fff;font-family:var(--bs-body-font-family);line-h
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-challenge" id="toc-the-challenge" class="nav-link active" data-scroll-target="#the-challenge">The challenge</a></li>
+  <li><a href="#executive-overview" class="nav-link" data-scroll-target="#executive-overview">Executive overview</a></li><li><a href="#research-to-experience" class="nav-link" data-scroll-target="#research-to-experience">From research to experience</a></li><li><a href="#the-challenge" id="toc-the-challenge" class="nav-link active" data-scroll-target="#the-challenge">The challenge</a></li>
   <li><a href="#key-findings" id="toc-key-findings" class="nav-link" data-scroll-target="#key-findings">Key findings</a></li>
-  <li><a href="#data-and-analytical-approach" id="toc-data-and-analytical-approach" class="nav-link" data-scroll-target="#data-and-analytical-approach">Data and analytical approach</a></li>
+  <li><a href="#workflow" class="nav-link" data-scroll-target="#workflow">End-to-end development</a></li><li><a href="#data-and-analytical-approach" id="toc-data-and-analytical-approach" class="nav-link" data-scroll-target="#data-and-analytical-approach">Data and analytical approach</a></li>
   <li><a href="#affordability-over-time" id="toc-affordability-over-time" class="nav-link" data-scroll-target="#affordability-over-time">Affordability over time</a></li>
   <li><a href="#the-benchmark-changes-the-story" id="toc-the-benchmark-changes-the-story" class="nav-link" data-scroll-target="#the-benchmark-changes-the-story">The benchmark changes the story</a></li>
   <li><a href="#geography-matters" id="toc-geography-matters" class="nav-link" data-scroll-target="#geography-matters">Geography matters</a></li>
@@ -2244,7 +2244,7 @@ body{color:#252525;background:#fff;font-family:var(--bs-body-font-family);line-h
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">The Cost of Childcare in America</h1>
-<p class="subtitle lead">Rethinking affordability through household income and women’s earnings</p>
+<p class="subtitle lead">Transforming national research into accessible, interactive data products</p>
 </div>
 
 
@@ -2273,7 +2273,7 @@ body{color:#252525;background:#fff;font-family:var(--bs-body-font-family);line-h
 </header>
 
 
-<section id="the-challenge" class="level2">
+<section id="executive-overview" class="level2"><h2>Executive overview</h2><p>Research is only useful when people can understand and engage with it. I wanted to explore how a complex public dataset could become more than a static analysis: an accessible publication, a self-service application and a concise visual summary for different audiences.</p><p>I took this project from data preparation and affordability measurement through geographic analysis, visual design, application development and publication. The result demonstrates how research teams can communicate findings without requiring every reader to work directly with the underlying data.</p><div class="finding-grid"><div class="finding"><p><strong>34,567</strong></p><p>County-year records</p></div><div class="finding"><p><strong>11</strong></p><p>Years of historical data</p></div><div class="finding"><p><strong>3</strong></p><p>Audience-facing deliverables</p></div></div></section><section id="research-to-experience" class="level2"><h2>From research to experience</h2><p>Each deliverable serves a different audience while drawing on the same analytical foundation.</p><div class="proof-products"><article><img src="../../assets/childcare/editorial-cover.svg" alt="Preview of interactive childcare publication"><h3>Interactive research publication</h3><p>Explore income, time and geography through an editorial narrative and linked interactive figures.</p><a href="childcare-interactive-story.html">Explore publication ↗</a></article><article><img src="../../assets/childcare/streamlit-screenshot.png" alt="Preview of childcare calculator"><h3>Self-service analytical application</h3><p>Compare historical affordability by location, age group and income benchmark.</p><a href="https://childcare-affordability-calculator-urqpg9qdwztzsdslcd5quz.streamlit.app/">Launch application ↗</a></article><article><h3>Research infographic</h3><p>A concise visual summary of the research for a broader audience.</p><a href="../../assets/childcare/infographic.pdf">View infographic (PDF) ↗</a></article></div><p class="proof-note">All three products communicate historical estimates from 2008–2018, not current childcare prices.</p></section><section id="the-challenge" class="level2">
 <h2 class="anchored" data-anchor-id="the-challenge">The challenge</h2>
 <p>Childcare affordability looks different depending on whose income is used to measure it. I explored the National Database of Childcare Prices to understand how center-based care varies by age, geography and income benchmark. My goal was to translate a complex public dataset into information that families and policy audiences could explore and understand.</p>
 <p>The project combines exploratory analysis, population-weighted summaries, geographic visualization and an interactive Streamlit application. The data cover 2008–2018; these are historical estimates, not current childcare quotes.</p>
@@ -2301,7 +2301,7 @@ body{color:#252525;background:#fff;font-family:var(--bs-body-font-family);line-h
 </figure>
 </div>
 </section>
-<section id="data-and-analytical-approach" class="level2">
+<section id="workflow" class="level2"><h2>End-to-end development</h2><ol class="proof-workflow"><li><strong>Define the research question.</strong> Compare affordability across income benchmarks, age and geography.</li><li><strong>Prepare the data.</strong> Examine missingness and imputation, annualize prices and derive affordability ratios.</li><li><strong>Analyze and validate.</strong> Calculate population-weighted summaries and compare national, historical, state and county outputs with the archived application export.</li><li><strong>Design the communication.</strong> Select meaningful comparisons and visual encodings, with explicit labels for missing data and measurement limitations.</li><li><strong>Build the products.</strong> Develop the infographic, Streamlit calculator and interactive JavaScript publication using the analytical outputs.</li><li><strong>Publish and document.</strong> Provide web-accessible deliverables, methodology and source code.</li></ol></section><section id="data-and-analytical-approach" class="level2">
 <h2 class="anchored" data-anchor-id="data-and-analytical-approach">Data and analytical approach</h2>
 <p>The source notebook analyzes 34,567 county-year records from the U.S. Department of Labor Women’s Bureau’s National Database of Childcare Prices. Approximately 31.7% of the birth–5 month center-care price values are missing. I retain missing prices rather than treating them as zero.</p>
 <p>Weekly prices are annualized by multiplying by 52 and divided by the corresponding income benchmark. County-level ratios are aggregated using total population weights. The infant series uses the birth–5 month price variable (<code>MCBto5</code>) as a proxy, rather than an average across all infant age bands. Toddler and preschool estimates use the source’s aggregated columns; school-age estimates use <code>MCSA</code>. The income variables are <code>MHI_2018</code> and <code>FME_2018</code>, as defined in the original dataset. These are aggregate comparisons, not estimates of individual families’ actual spending.</p>
@@ -2441,7 +2441,7 @@ Show Python code
 </section>
 <section id="final-deliverables" class="level2">
 <h2 class="anchored" data-anchor-id="final-deliverables">Final deliverables</h2>
-<p>I translated the research into an infographic for a broad audience and an interactive application for exploring the historical estimates by location and age group.</p>
+<p>I translated the research into an interactive publication, an infographic and an application for exploring historical estimates. Each draws on the same analytical foundation.</p>
 <section id="final-infographic" class="level3">
 <h3 class="anchored" data-anchor-id="final-infographic">Final infographic</h3>
 <div class="deliverable-preview">
@@ -2466,12 +2466,12 @@ Show Python code
 </section>
 <section id="source-code-and-documentation" class="level3">
 <h3 class="anchored" data-anchor-id="source-code-and-documentation">Source code and documentation</h3>
-<p><a href="https://github.com/svhorton27/childcare-affordability-calculator" class="deliverable-link">Explore the complete project on GitHub</a></p>
+<p><a href="childcare-technical-notebook.html" class="deliverable-link">View technical notebook</a></p><p><a href="https://github.com/svhorton27/childcare-affordability-calculator" class="deliverable-link">Explore the complete project on GitHub</a></p>
 <p><a href="../../index.html#portfolio">← Back to portfolio</a></p>
 </section>
 </section>
 
-</main>
+<section id="consulting-applications" class="level2"><h2>From research to usable information</h2><p>This approach can support research teams, nonprofits and other organizations that need to communicate complex findings through interactive publications, impact reports, data explorers and self-service analytical tools. The project demonstrates the delivery capability; audience engagement and client impact were not measured.</p><p><a href="../../index.html#contact">Discuss your research communication challenge ↗</a></p></section></main>
 <!-- /main column -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
